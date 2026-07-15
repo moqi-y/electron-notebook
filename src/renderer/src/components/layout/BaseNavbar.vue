@@ -4,56 +4,113 @@
             <img src="@assets/icon.png" alt="">
             小鹿记
         </h5>
-        <el-menu active-text-color="#FF8C00" background-color="#e7e9e8" class="el-menu-vertical-demo" default-active="2"
+        <el-menu active-text-color="#FF8C00" background-color="#e7e9e8" class="el-menu-vertical-demo" default-active="0"
             text-color="#262626" @open="handleOpen" @close="handleClose">
-            <el-menu-item index="1">
-                <template #title>
-                    <el-icon>
-                        <EpList />
+            <!-- 使用 v-for 遍历菜单项 -->
+            <template v-for="(item, index) in menuList" :key="index">
+                <!-- 如果有子菜单，使用 el-sub-menu -->
+                <el-sub-menu v-if="item.children && item.children.length > 0" :index="index">
+                    <template #title>
+                        <el-icon size="19">
+                            <component :is="item.icon" />
+                        </el-icon>
+                        <span>{{ item.name }}</span>
+                    </template>
+                    <!-- 渲染子菜单项 -->
+                    <el-menu-item v-for="(subItem, subIndex) in item.children" :key="subIndex"
+                        :index="`${index}-${subIndex}`" @click="handleMenuItemClick(subItem)">
+                        <span>{{ subItem.name }}</span>
+                    </el-menu-item>
+                </el-sub-menu>
+
+                <!-- 如果没有子菜单，直接使用 el-menu-item -->
+                <el-menu-item v-else :index="index" @click="handleMenuItemClick(item)">
+                    <el-icon size="19">
+                        <component :is="item.icon" />
                     </el-icon>
-                    <span>开始</span>
-                </template>
-            </el-menu-item>
-            <el-menu-item index="2">
-                <el-icon>
-                    <document />
-                </el-icon>
-                <span>小记</span>
-            </el-menu-item>
-            <el-menu-item index="3">
-                <el-icon>
-                    <EpStar />
-                </el-icon>
-                <span>收藏</span>
-            </el-menu-item>
-            <el-sub-menu index="4">
-                <template #title>
-                    <el-icon>
-                        <EpNotebook />
-                    </el-icon>
-                    <span>知识库</span>
-                </template>
-                <el-menu-item index="4-1">默认知识库</el-menu-item>
-                <el-menu-item index="4-2">自定义知识库</el-menu-item>
-            </el-sub-menu>
+                    <span>{{ item.name }}</span>
+                </el-menu-item>
+            </template>
         </el-menu>
     </el-col>
 </template>
 
 <script lang="ts" setup>
+import { useTitle } from '@vueuse/core';
+import { ref, shallowRef } from 'vue'
+import { useRouter } from 'vue-router'
 import {
     Document,
     Menu as IconMenu,
-    Location,
 } from '@element-plus/icons-vue'
 
-import { EpList, EpStar, EpNotebook } from 'vue-icons-plus/ep'
+import { EpStar, EpNotebook } from 'vue-icons-plus/ep'
+import { GrPin } from 'vue-icons-plus/gr'
 
-const handleOpen = (key: string, keyPath: string[]) => {
-    console.log(key, keyPath)
+
+const winTitle = useTitle();
+const router = useRouter()
+
+// 定义菜单项类型
+interface MenuItem {
+    name: string
+    icon?: any
+    path: string
+    children?: MenuItem[]
 }
+
+const menuList = shallowRef<MenuItem[]>([
+    {
+        name: '笔记',
+        icon: Document,
+        path: '/note',
+    },
+    {
+        name: '小记',
+        icon: GrPin,
+        path: '/note',
+    },
+    {
+        name: '收藏',
+        icon: EpStar,
+        path: '/note',
+    },
+    {
+        name: '知识库',
+        icon: EpNotebook,
+        path: '/note',
+        children: [
+            {
+                name: '默认知识库',
+                path: '/note/default',
+            },
+            {
+                name: '自定义知识库',
+                path: '/note/custom',
+            }
+        ]
+    }
+])
+
+
+// 处理菜单项点击 - 路由跳转
+const handleMenuItemClick = (item: MenuItem) => {
+    console.log("item:", item);
+
+    winTitle.value = item.name;
+    // if (item.path) {
+    //     router.push(item.path)
+    // }
+}
+
+// 处理子菜单展开
+const handleOpen = (key: string, keyPath: string[]) => {
+    console.log('展开:', key, keyPath)
+}
+
+// 处理子菜单关闭
 const handleClose = (key: string, keyPath: string[]) => {
-    console.log(key, keyPath)
+    console.log('关闭:', key, keyPath)
 }
 </script>
 
@@ -62,6 +119,7 @@ const handleClose = (key: string, keyPath: string[]) => {
     height: 100vh;
     overflow: hidden;
     background-color: #e7e9e8;
+    user-select: none;
 }
 
 .mb-2 {
@@ -76,6 +134,41 @@ const handleClose = (key: string, keyPath: string[]) => {
     img {
         width: 40px;
         height: 40px;
+        margin-right: 10px;
     }
+}
+
+/* 自定义菜单样式 */
+:deep(.el-menu) {
+    border-right: none;
+}
+
+:deep(.el-menu-item) {
+    height: 50px;
+    line-height: 50px;
+}
+
+:deep(.el-menu-item:hover) {
+    background-color: #d4d6d5 !important;
+}
+
+:deep(.el-menu-item.is-active) {
+    background-color: #f5e6d3 !important;
+    border-right: 3px solid #FF8C00;
+}
+
+:deep(.el-sub-menu .el-menu-item) {
+    padding-left: 50px !important;
+    height: 44px;
+    line-height: 44px;
+    font-size: 14px;
+}
+
+:deep(.el-sub-menu .el-menu-item:hover) {
+    background-color: #d4d6d5 !important;
+}
+
+:deep(.el-sub-menu__title:hover) {
+    background-color: #d4d6d5 !important;
 }
 </style>

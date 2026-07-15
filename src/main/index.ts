@@ -10,6 +10,7 @@ function createWindow(): void {
     width: parseInt(width * 0.7 + ''),
     height: parseInt(height * 0.8 + ''),
     show: false,
+    icon: icon,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
