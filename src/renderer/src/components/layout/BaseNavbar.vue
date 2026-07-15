@@ -4,7 +4,7 @@
             <img src="@assets/icon.png" alt="">
             小鹿记
         </h5>
-        <el-menu active-text-color="#FF8C00" background-color="#e7e9e8" class="el-menu-vertical-demo" default-active="0"
+        <el-menu active-text-color="#FF8C00" background-color="#e7e9e8" class="el-menu-vertical-demo" :default-active="activeIndex"
             text-color="#262626" @open="handleOpen" @close="handleClose">
             <!-- 使用 v-for 遍历菜单项 -->
             <template v-for="(item, index) in menuList" :key="index">
@@ -49,8 +49,10 @@ import { GrPin } from 'vue-icons-plus/gr'
 
 
 const winTitle = useTitle();
+winTitle.value="工作台";
 const router = useRouter()
 
+const activeIndex =ref(0)
 // 定义菜单项类型
 interface MenuItem {
     name: string
@@ -97,7 +99,7 @@ const menuList = shallowRef<MenuItem[]>([
 const handleMenuItemClick = (item: MenuItem) => {
     console.log("item:", item);
 
-    winTitle.value = item.name;
+    winTitle.value = item.name=='笔记'?'工作台':item.name;
     // if (item.path) {
     //     router.push(item.path)
     // }
