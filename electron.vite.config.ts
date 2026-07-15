@@ -13,6 +13,7 @@ export default defineConfig({
     resolve: {
       alias: {
         '@renderer': resolve('src/renderer/src'),
+        '@assets': resolve('src/renderer/src/assets'),
         '@views': resolve('src/renderer/src/views'),
         '@components': resolve('src/renderer/src/components'),
         '@store': resolve('src/renderer/src/store'),
