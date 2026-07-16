@@ -4,7 +4,7 @@
             <img src="@assets/icon.png" alt="">
             小鹿记
         </h5>
-        <el-menu active-text-color="#FF8C00" background-color="#e7e9e8" class="el-menu-vertical-demo" :default-active="activeIndex"
+        <el-menu active-text-color="#FF8C00" background-color="#eee" class="el-menu-vertical-demo" :default-active="activeIndex"
             text-color="#262626" @open="handleOpen" @close="handleClose">
             <!-- 使用 v-for 遍历菜单项 -->
             <template v-for="(item, index) in menuList" :key="index">
@@ -117,9 +117,9 @@ const handleClose = (key: string, keyPath: string[]) => {
 
 <style scoped>
 .navbar {
-    height: 100vh;
+    height: auto;
     overflow: hidden;
-    background-color: #e7e9e8;
+    background-color: #eee;
     user-select: none;
 }
 

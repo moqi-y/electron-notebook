@@ -12,6 +12,7 @@
         <div class="box-title">文档</div>
         <div class="document">
             <MyTabs class="tabs" v-model="activeTab" :tabs="tabList" @change="onTabChange" />
+            <HomeDocList></HomeDocList>
         </div>
     </div>
 
@@ -21,7 +22,9 @@
 import { ref } from 'vue';
 import CreateDocumentCard from '@components/CreateDocumentCard.vue'
 import EnterCard from "@components/EnterCard.vue";
-import MyTabs from '@components/MyTabs.vue'
+import MyTabs from '@components/MyTabs.vue';
+import HomeDocList from '@components/HomeDocList.vue';
+
 
 const activeTab = ref('edit')
 const tabList = ref([
@@ -60,6 +63,6 @@ const onTabChange = (key: string) => {
 
 .tabs{
     width: fit-content;
-    
+    margin: 0 0 20px 5px;
 }
 </style>

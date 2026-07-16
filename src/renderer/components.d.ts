@@ -23,6 +23,7 @@ declare module 'vue' {
     ElRow: typeof import('element-plus/es')['ElRow']
     ElSubMenu: typeof import('element-plus/es')['ElSubMenu']
     EnterCard: typeof import('./src/components/EnterCard.vue')['default']
+    HomeDocList: typeof import('./src/components/HomeDocList.vue')['default']
     MyTabs: typeof import('./src/components/MyTabs.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
