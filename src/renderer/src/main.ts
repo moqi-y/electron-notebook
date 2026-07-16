@@ -1,4 +1,4 @@
-// import './assets/main.css'
+import './assets/main.css'
 import { createApp } from 'vue'
 import router from './router/index'
 import { createPinia } from 'pinia'

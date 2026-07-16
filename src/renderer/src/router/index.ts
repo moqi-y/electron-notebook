@@ -7,6 +7,28 @@ const routes = [
         path: '/',
         name: "首页",
         component: Home
+    },
+    {
+        path:'/notes',
+        name: '小记',
+        component: () => import('@views/Notes.vue')
+    },
+    {
+        path:'/stars',
+        name: '收藏',
+        component: () => import('@views/Stars.vue')
+    },
+    {
+        path:'/books',
+        name: '知识库',
+        component: () => import('@views/Books.vue'),
+        children:[
+            {
+                path:'/books/:id',
+                name: '知识库详情',
+                component: () => import('@views/BookDetail.vue')
+}
+        ]
     }
 ]
 

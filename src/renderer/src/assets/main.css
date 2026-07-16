@@ -1,1 +1,22 @@
 @import './base.css';
+
+/* 引入字体文件 */
+@font-face {
+    font-family: 'pingfang';
+    src: url('@assets/苹方字体-subset.woff2') format('woff2');
+}
+
+/* 引入图标字体文件 */
+/* @font-face {
+  font-family: 'iconfont';
+  src: url('./fonts/iconfont.woff2') format('woff2'),
+       url('./fonts/iconfont.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+} */
+
+
+/* 设置为全局字体 */
+body {
+    font-family: 'pingfang';
+}

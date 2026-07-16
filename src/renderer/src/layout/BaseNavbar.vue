@@ -65,30 +65,30 @@ const menuList = shallowRef<MenuItem[]>([
     {
         name: '笔记',
         icon: Document,
-        path: '/note',
+        path: '/',
     },
     {
         name: '小记',
         icon: GrPin,
-        path: '/note',
+        path: '/notes',
     },
     {
         name: '收藏',
         icon: EpStar,
-        path: '/note',
+        path: '/stars',
     },
     {
         name: '知识库',
         icon: EpNotebook,
-        path: '/note',
+        path: '/books',
         children: [
             {
                 name: '默认知识库',
-                path: '/note/default',
+                path:'/books/:id',
             },
             {
                 name: '自定义知识库',
-                path: '/note/custom',
+                path:'/books/:id',
             }
         ]
     }
@@ -98,11 +98,10 @@ const menuList = shallowRef<MenuItem[]>([
 // 处理菜单项点击 - 路由跳转
 const handleMenuItemClick = (item: MenuItem) => {
     console.log("item:", item);
-
     winTitle.value = item.name=='笔记'?'工作台':item.name;
-    // if (item.path) {
-    //     router.push(item.path)
-    // }
+    if (item.path) {
+        router.push(item.path)
+    }
 }
 
 // 处理子菜单展开

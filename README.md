@@ -13,7 +13,8 @@ An Electron application with Vue and TypeScript
 ```bash
 $ npm install
 ```
-
+> 配色方案-近似色配色
+#a1e2ff, #a1caff, #a1b3ff, #a6a1ff, #bea1ff
 ### Development
 
 ```bash
