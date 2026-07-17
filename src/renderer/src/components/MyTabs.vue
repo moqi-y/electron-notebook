@@ -1,6 +1,6 @@
 <template>
     <div class="tabs-container">
-        <div v-for="(tab, index) in tabs" :key="tab.key" class="tab-item" :class="{ active: activeKey === tab.key }"
+        <div v-for="tab in tabs" :key="tab.key" class="tab-item" :class="{ active: activeKey === tab.key }"
             @click="handleTabClick(tab.key)">
             {{ tab.label }}
         </div>

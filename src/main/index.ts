@@ -1,57 +1,70 @@
+/**
+ * Electron 主进程入口
+ *
+ * 📚 知识点（主进程学习向）：
+ * - 主进程入口文件，运行时第一个被执行。
+ * - app.whenReady() 回调里才是安全的：这时 Electron 已经初始化好，
+ *   才能用 BrowserWindow、ipcMain 等 API。
+ * - 启动顺序很关键：先做数据库迁移（保证表已建好）→ 再注册 IPC 路由 →
+ *   最后才创建窗口（让渲染进程能立刻调到准备好的接口）。
+ * - ipcMain.handle vs ipcMain.on：
+ *   handle 是"请求-响应"（配 ipcRenderer.invoke，Promise 化）
+ *   on 是"单向通知"（配 ipcRenderer.send）
+ *   我们的业务调用都希望拿返回值，所以统一用 handle。
+ */
+
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
-import MainFrame from './frame/MainFrame';
-import { EventRouter } from './router/EventRouter';
+import MainFrame from './frame/MainFrame'
+import { EventRouter } from './router/EventRouter'
 import { routers } from './router/router.template'
+import { runMigrations } from './database/migrate'
 
-const router = new EventRouter();
+// 1. 初始化路由
+const router = new EventRouter()
+router.addRoutes(routers)
 
-router.addRoutes(routers);
+// 2. 唯一的 IPC 入口（Front Controller）
+ipcMain.handle('call-main', async (_, data: { name: string; payload?: unknown }) => {
+  try {
+    const result = await router.route(data)
+    return { success: true, data: result }
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : String(error),
+    }
+  }
+})
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  // 3. 先建表 —— 保证渲染端任何 IPC 调用都能查到表
+  runMigrations()
 
-  // Default open or close DevTools by F12 in development
-  // and ignore CommandOrControl + R in production.
-  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
+  // 4. Windows 上的应用 ID（任务栏分组、通知要用）
+  electronApp.setAppUserModelId('com.electron-notebook')
+
+  // 5. F12 打开 DevTools、Ctrl+R 刷新 等开发快捷键
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
+  // 6. 探活用，正式项目可删
   ipcMain.on('ping', () => console.log('pong'))
-  // 注意这里的新建对象的位置
-  let MainWindow = new MainFrame();
-  MainWindow.create()
 
-  ipcMain.handle('call-main', async(_, data) => {
-    try {
-      const result = await router.route(data);
-      return { success: true, data: result };
-    } catch (error:any) {
-      return { success: false, error: error.message };
-    }
-  })
+  // 7. 创建主窗口
+  const mainWindow = new MainFrame()
+  mainWindow.create()
 
   app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) MainWindow.create()
+    // macOS: dock 图标被点击且没有窗口时重新创建
+    if (BrowserWindow.getAllWindows().length === 0) mainWindow.create()
   })
 })
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
+// 8. 所有窗口关闭时退出（macOS 除外，它惯例是保持应用活跃）
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
 })
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.

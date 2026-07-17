@@ -1,28 +1,69 @@
-import { defineStore } from 'pinia'
+/**
+ * Pinia 状态管理
+ *
+ * 📚 知识点：
+ * - setup-style store（composition API）和 option-style store 两种写法。
+ *   这里保留原来的 option-style，写起来简单，新人也好理解。
+ * - MenuItem 类型跟 src/renderer/src/interface/navbar.ts 重复了，
+ *   改用本文件统一定义，避免双份。
+ */
 
-export const useNavbarStore = defineStore('navbar', {
-  state: () => {
-    return {
-      knowledgeList: [] as object[],
-    }
-  },
+import { defineStore } from 'pinia'
+import type { Component } from 'vue'
+import type { DocumentDTO } from '../utils/types'
+
+// 导航栏菜单项
+export interface NavbarMenuItem {
+  id?: number
+  name: string
+  icon?: Component
+  path: string
+  children?: NavbarMenuItem[]
+}
+
+// 文档 store
+export const useDocumentStore = defineStore('document', {
+  state: () => ({
+    docId: '' as string | number, // 改成 string | number，兼容前端 UUID 和数据库自增 ID
+  }),
   actions: {
-    setKnowledgeList(knowledgeList: object[]) {
-      this.knowledgeList = knowledgeList
-    }
-  }
+    setDocId(docId: string | number) {
+      this.docId = docId
+    },
+  },
 })
 
-
-export const useDocumentStore = defineStore('document', {
-  state: () => {
-    return {
-      docId: '' as string,
-    }
-  },
+// 知识库 store（侧边栏用）
+export const useNavbarStore = defineStore('navbar', {
+  state: () => ({
+    knowledgeList: [] as NavbarMenuItem[],
+  }),
   actions: {
-    setDocId(docId: string) {
-      this.docId = docId
-    }
-  }
+    /** 整体替换（首次加载用） */
+    setKnowledgeList(list: NavbarMenuItem[]) {
+      this.knowledgeList = list
+    },
+    /** 新增一个（新建知识库后用） */
+    appendKnowledge(item: NavbarMenuItem) {
+      this.knowledgeList.push(item)
+    },
+    /** 按 id 删除 */
+    removeKnowledge(id: number) {
+      this.knowledgeList = this.knowledgeList.filter((k) => k.id !== id)
+    },
+  },
+})
+
+// 文档 store（新）：统一管当前编辑的文档
+export const useEditingDocumentStore = defineStore('editingDocument', {
+  state: () => ({
+    current: null as DocumentDTO | null,
+    /** 自动保存节流定时器 id */
+    saveTimer: null as ReturnType<typeof setTimeout> | null,
+  }),
+  actions: {
+    setCurrent(doc: DocumentDTO | null) {
+      this.current = doc
+    },
+  },
 })

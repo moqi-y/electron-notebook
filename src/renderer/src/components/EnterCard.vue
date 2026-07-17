@@ -17,35 +17,31 @@ import { GrBook } from 'vue-icons-plus/gr'
 import CreateKnowledgeModal from '@components/CreateKnowledgeModal.vue'
 import { ElMessage } from 'element-plus'
 
-import { useNavbarStore } from "@store/index"
+import { useNavbarStore } from '@store/index'
+import { api } from '../utils/ipc'
 
-let navbarStore = useNavbarStore()
+const navbarStore = useNavbarStore()
 
 const showModal = ref(false)
 const createKonwledge = () => {
     showModal.value = true
 }
 
-const handleCreate = async (data: any) => {
-    console.log('用户提交的数据:', data)
-    let dataToMain = {
-        name: 'createKnowledge',
-        payload: data
-    }
-    // 这里执行你的接口请求，例如: api.createKnowledgeBase(data)
-    let res = await window.electron.ipcRenderer.invoke('call-main', dataToMain)
-    console.log('主进程返回的数据:', res)
-    if (res.data.status == 'success') {
+const handleCreate = async (data: { name: string; description?: string }) => {
+    const res = await api.createKnowledge(data)
+    if (res.ok) {
         showModal.value = false
         ElMessage.success('知识库创建成功')
-        navbarStore.knowledgeList = [...navbarStore.knowledgeList, {
-            id: res.data.data.id,
-            name: data.name,
-            path: '/books/:id',
-        }]
+        // 把新知识库塞进 store，导航栏的子菜单会自动更新
+        navbarStore.appendKnowledge({
+            id: res.data.id,
+            name: res.data.name,
+            path: `/books/${res.data.id}`, // 注意：是真实路径，不是命名占位符
+        })
+    } else {
+        ElMessage.error(res.message)
     }
 }
-
 </script>
 
 <style scoped>

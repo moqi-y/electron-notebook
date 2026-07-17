@@ -1,62 +1,117 @@
 <template>
     <div class="list">
-        <div class="list-bg" v-for="item in 10" :key="item">
-            <div class="list-item">
-                <div class="list-item-title">
-                    <div class="list-item-icon">
-                        <FcDocument size="24" />
-                    </div>
-                    <span>设置段落对齐方式的快捷方法操作指南</span>
-                </div>
-                <div class="list-item-desc">
-                    <span>学习资料</span>
-                </div>
-                <div class="list-item-desc">
-                    <span>2026-07-16</span>
-                </div>
-                <div class="list-item-option">
-                    <el-popover placement="bottom-start" trigger="click">
-                        <template #reference>
-                            <EpMoreFilled size="12"/>
-                        </template>
-                        <div class="opt-list">
-                           <!-- 收藏 -->
-                            <div>
-                                <EpStar size="16" color="#ff513b"/>
-                                <span>收藏</span>
-                            </div>
-                            <!-- 删除 -->
-                            <div>
-                                <EpBrush size="16" style="rotate: 180deg;"/>
-                                <span>移除记录</span>
-                            </div>
+        <div v-if="loading" class="empty">加载中...</div>
+        <div v-else-if="!docs.length" class="empty">还没有文档，去新建一篇吧 ✏️</div>
+        <div v-else>
+            <div class="list-bg" v-for="doc in docs" :key="doc.id">
+                <div class="list-item" @click="openDoc(doc)">
+                    <div class="list-item-title">
+                        <div class="list-item-icon">
+                            <FcDocument size="24" />
                         </div>
-                    </el-popover>
+                        <span>{{ doc.title || '未命名文档' }}</span>
+                    </div>
+                    <div class="list-item-desc">
+                        <span>{{ formatTime(doc.lastEditedAt) }}</span>
+                    </div>
+                    <div class="list-item-desc">
+                        <span>{{ doc.knowledgeId == null ? '小记' : '知识库' }}</span>
+                    </div>
+                    <div class="list-item-option" @click.stop>
+                        <el-popover placement="bottom-start" trigger="click">
+                            <template #reference>
+                                <EpMoreFilled size="12" />
+                            </template>
+                            <div class="opt-list">
+                                <div @click="toggleStar(doc)">
+                                    <EpStar size="16" :color="doc.isStarred ? '#ff513b' : '#999'" />
+                                    <span>{{ doc.isStarred ? '取消收藏' : '收藏' }}</span>
+                                </div>
+                                <div @click="removeDoc(doc)">
+                                    <EpBrush size="16" style="rotate: 180deg" />
+                                    <span>移除记录</span>
+                                </div>
+                            </div>
+                        </el-popover>
+                    </div>
                 </div>
             </div>
-
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { FcDocument} from 'vue-icons-plus/fc';
-import { EpMoreFilled,EpStar, EpBrush} from 'vue-icons-plus/ep'
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { FcDocument } from 'vue-icons-plus/fc'
+import { EpMoreFilled, EpStar, EpBrush } from 'vue-icons-plus/ep'
+import { api } from '../utils/ipc'
+import type { DocumentDTO } from '../utils/types'
+import { useDocumentStore } from '@store/index'
 
-import type { PopoverInstance } from 'element-plus'
+const docs = ref<DocumentDTO[]>([])
+const loading = ref(false)
+const router = useRouter()
+const documentStore = useDocumentStore()
 
-const buttonRef = ref()
-const popoverRef = ref<PopoverInstance>()
-const onClickOutside = () => {
-    console.info('点击了外部')
-    popoverRef.value?.hide()
+const loadRecent = async () => {
+    loading.value = true
+    const res = await api.getRecentDocuments(20)
+    loading.value = false
+    if (res.ok) docs.value = res.data
+    else ElMessage.error(res.message)
 }
+
+const openDoc = (doc: DocumentDTO) => {
+    documentStore.setDocId(doc.id)
+    router.push({ path: '/doc', query: { id: String(doc.id) } })
+}
+
+const toggleStar = async (doc: DocumentDTO) => {
+    const res = await api.toggleStar(doc.id)
+    if (res.ok) {
+        doc.isStarred = !doc.isStarred
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+const removeDoc = async (doc: DocumentDTO) => {
+    try {
+        await ElMessageBox.confirm(`确定删除「${doc.title || '未命名文档'}」吗？`, '提示', {
+            type: 'warning',
+        })
+    } catch {
+        return // 用户取消
+    }
+    const res = await api.deleteDocument(doc.id)
+    if (res.ok) {
+        docs.value = docs.value.filter((d) => d.id !== doc.id)
+        ElMessage.success('已删除')
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+const formatTime = (iso: string) => {
+    const d = new Date(iso)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+onMounted(loadRecent)
 </script>
 
 <style scoped>
 .list {
     width: 100%;
+}
+
+.empty {
+    padding: 40px 0;
+    text-align: center;
+    color: #999;
+    font-size: 14px;
 }
 
 .list-item {
@@ -69,13 +124,10 @@ const onClickOutside = () => {
     box-sizing: border-box;
     border-bottom: 1px solid #e2e1e1;
     font-size: 14px;
-
-    &:hover .list-item-option {
-        visibility: visible;
-    }
+    cursor: pointer;
 }
 
-.list-bg :hover {
+.list-bg:hover {
     background-color: #eee;
 }
 
@@ -84,7 +136,10 @@ const onClickOutside = () => {
     align-items: center;
     justify-content: flex-start;
     opacity: 0.8;
-    cursor: pointer;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .list-item-icon {
@@ -92,52 +147,56 @@ const onClickOutside = () => {
     align-items: center;
     justify-content: center;
     width: 40px;
-    opacity: 1;
+    flex-shrink: 0;
 }
 
 .list-item-desc {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100px;
-    height: 50px;
+    width: 120px;
     opacity: 0.5;
+    flex-shrink: 0;
 }
 
 .list-item-option {
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100px;
-    height: 50px;
+    width: 60px;
     opacity: 0.5;
     cursor: pointer;
     visibility: hidden;
+    flex-shrink: 0;
 }
-.opt-list{
+
+.list-bg:hover .list-item-option {
+    visibility: visible;
+}
+
+.opt-list {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-around;
-    height: 60px;
-    opacity: 0.9;
+    min-height: 60px;
     cursor: pointer;
     visibility: visible;
 }
-.opt-list div{
+
+.opt-list > div {
     width: 100%;
     display: flex;
     align-items: center;
-    padding: 4px 2px;
+    padding: 6px 8px;
 }
 
-.opt-list div span{
-    width: 100%;
-    margin-left: 4px;
+.opt-list > div > span {
+    margin-left: 6px;
 }
-.opt-list div:hover{
+
+.opt-list > div:hover {
     background-color: #eee;
 }
 </style>

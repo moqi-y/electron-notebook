@@ -28,8 +28,10 @@ const db = new Database(dbPath, {
     verbose: console.log
 });
 
-db.pragma('journal_mode = WAL');  // 提升性能
-db.pragma('encoding = "UTF-8"');  // 设置编码
+db.pragma('journal_mode = WAL');  // WAL 模式：读写并发不互斥
+db.pragma('encoding = "UTF-8"');  // 编码：避免中文乱码
+db.pragma('foreign_keys = ON');  // ⚠️ 关键：开启外键约束（SQLite 默认是关闭的）
+// 否则 documents.knowledge_id REFERENCES knowledges(id) ON DELETE CASCADE 不生效
 
 
 export default db;

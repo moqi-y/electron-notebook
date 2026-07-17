@@ -1,114 +1,177 @@
 <template>
     <div class="menu-container">
         <div class="title">
-            <span>知识库</span>
-            <BsFillPlusSquareFill color="#bea1ff" @click="createDOC" />
+            <span>{{ knowledge?.name || '知识库' }}</span>
+            <BsFillPlusSquareFill color="#bea1ff" @click="handleCreateDoc" />
         </div>
         <el-divider />
-        <!-- 遍历渲染菜单列表 -->
-        <div v-for="(item, index) in menuList" :key="index" class="menu-item"
-            :class="{ 'active': activeIndex === index }" @click="handleItemClick(index)">
-            {{ item.title }}
+        <div v-if="loading" class="empty">加载中...</div>
+        <div v-else-if="!menuList.length" class="empty">还没有文档，点 + 新建一篇吧</div>
+        <div v-for="(item, index) in menuList" :key="item.id" class="menu-item"
+            :class="{ active: activeId === item.id }" @click="handleItemClick(item, index)">
+            <FcDocument size="14" style="margin-right: 6px" />
+            <span class="item-title">{{ item.title || '未命名文档' }}</span>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { BsFillPlusSquareFill } from 'vue-icons-plus/bs'
-import { useRouter } from 'vue-router';
-import { MenuList } from '@interface/navbar'
-import { v4 as uuidv4 } from 'uuid';
-import { useDocumentStore } from "@store/index"
+import { FcDocument } from 'vue-icons-plus/fc'
 
-let documentStore = useDocumentStore()
-const emit = defineEmits(['change'])
+import { useDocumentStore } from '@store/index'
+import { api } from '../utils/ipc'
+import type { DocumentDTO, KnowledgeDTO } from '../utils/types'
 
+// 路由：/books/:id  时取 id
+const route = useRoute()
 const router = useRouter()
+const documentStore = useDocumentStore()
 
-
-const menuList = ref<MenuList[]>([])
-
-// 2. 定义响应式状态：当前被选中的项的索引
-// 图片中第一项有背景色，说明默认选中第一项，所以初始值为 0
-const activeIndex = ref<number>(0)
-
-const createDOC = () => {
-    menuList.value.push({
-        id: uuidv4(),
-        title: '新建文档',
-        createAt: new Date().toLocaleString(),
-    })
-}
-
-// 3. 点击事件处理函数
-const handleItemClick = (index: number) => {
-    activeIndex.value = index
-    documentStore.docId = menuList.value[index].id as string
-}
-
-onMounted(() => {
-    documentStore.docId = menuList.value[activeIndex.value].id as string
-    router.push({
-        path: '/doc',
-        query: {
-            id: menuList.value[activeIndex.value].id as string
-        }
-    })
+const knowledgeId = computed<number | null>(() => {
+    const id = route.params.id
+    if (id == null) return null
+    const n = Number(id)
+    return isNaN(n) ? null : n
 })
 
+const knowledge = ref<KnowledgeDTO | null>(null)
+const menuList = ref<DocumentDTO[]>([])
+const activeId = ref<number | null>(null)
+const loading = ref(false)
+
+const loadKnowledge = async () => {
+    if (knowledgeId.value == null) {
+        knowledge.value = null
+        return
+    }
+    const res = await api.getKnowledge(knowledgeId.value)
+    if (res.ok) knowledge.value = res.data
+}
+
+const loadDocuments = async () => {
+    if (knowledgeId.value == null) {
+        menuList.value = []
+        return
+    }
+    loading.value = true
+    const res = await api.getDocuments({ knowledgeId: knowledgeId.value })
+    loading.value = false
+    if (res.ok) {
+        menuList.value = res.data
+        // 如果当前 store 里的 docId 属于这个知识库，保持选中；否则选第一篇
+        const found = res.data.find((d) => d.id === documentStore.docId)
+        if (found) {
+            activeId.value = found.id
+        } else if (res.data.length > 0) {
+            activeId.value = res.data[0].id
+            openDocument(res.data[0])
+        } else {
+            activeId.value = null
+        }
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+const openDocument = (doc: DocumentDTO) => {
+    documentStore.setDocId(doc.id)
+    router.push({ path: '/doc', query: { id: String(doc.id) } })
+}
+
+const handleItemClick = (doc: DocumentDTO, index: number) => {
+    activeId.value = doc.id
+    // 触发响应式
+    menuList.value[index] = { ...doc }
+    openDocument(doc)
+}
+
+const handleCreateDoc = async () => {
+    if (knowledgeId.value == null) {
+        ElMessage.warning('请先选择一个知识库')
+        return
+    }
+    const res = await api.createDocument({ knowledgeId: knowledgeId.value })
+    if (res.ok) {
+        ElMessage.success('文档已创建')
+        menuList.value.unshift(res.data)
+        activeId.value = res.data.id
+        openDocument(res.data)
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+watch(
+    knowledgeId,
+    async () => {
+        await loadKnowledge()
+        await loadDocuments()
+    },
+    { immediate: true }
+)
 </script>
 
 <style scoped>
-/* 容器基础样式 */
 .menu-container {
-    width: 300px;
-    /* 宽度根据你的布局调整 */
+    width: 260px;
+    height: 100vh;
     background-color: #ffffff;
     border-right: 1px solid #f0f0f0;
-    /* 可选：右侧边框 */
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom: 20px;
+    overflow-y: auto;
 }
 
 .title {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    padding: 12px 16px 0;
+    align-items: center;
+    padding: 16px 16px 0;
     border-radius: 6px;
-    /* 圆角 */
     cursor: pointer;
     font-size: 18px;
     font-weight: 400;
     color: #333333;
     transition: all 0.2s ease;
-    /* 添加平滑过渡动画 */
 }
 
-/* 每一个菜单项的通用样式 */
 .menu-item {
-    padding: 12px 16px;
-    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    margin: 2px 8px;
     border-radius: 6px;
-    /* 圆角 */
     cursor: pointer;
     font-size: 14px;
     color: #333333;
     transition: all 0.2s ease;
-    /* 添加平滑过渡动画 */
 }
 
-/* 鼠标悬浮时的样式 (Hover) */
+.item-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .menu-item:hover {
     background-color: #f5f5f5;
 }
 
-/* 选中的激活样式 (Active) - 对应图片中第一项的效果 */
 .menu-item.active {
     background-color: #f2f2f2;
-    /* 浅灰色背景 */
     font-weight: 600;
-    /* 加粗字体 */
     color: #000000;
+}
+
+.empty {
+    padding: 20px 16px;
+    color: #999;
+    font-size: 13px;
+    text-align: center;
 }
 </style>

@@ -1,38 +1,33 @@
 <template>
-  <div class="app-content">
-    <BaseNavbar class="navbar" @handleClickBook="handleClick"></BaseNavbar>
-    <DocumentMenu v-if="showDocMenu"></DocumentMenu>
-    <router-view></router-view>
-  </div>
+    <div class="app-content">
+        <BaseNavbar class="navbar" @handleClickBook="handleClick"></BaseNavbar>
+        <router-view></router-view>
+    </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import BaseNavbar from './layout/BaseNavbar.vue';
-import DocumentMenu from '@components/DocumentMenu.vue';
+// App.vue 只负责布局：左导航 + 右路由出口
+// 各页面自己决定里面放什么
+import BaseNavbar from './layout/BaseNavbar.vue'
 
-const showDocMenu = ref(false)
-
-const handleClick = (arr) => {
-  if (arr[1] && arr[1] == 'books') {
-    showDocMenu.value = true;
-  }
-  else {
-    showDocMenu.value = false;
-  }
+// handleClick 现在主要给 BaseNavbar 一个 "我点了菜单" 的回调，
+// 当前各页面直接从路由读 id 即可
+const handleClick = () => {
+    /* no-op */
 }
 </script>
 
 <style scoped>
 .app-content {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
 }
 
-.navbar{
-  width: 100%;
-  height: 100vh;
+.navbar {
+    width: auto;
+    height: 100vh;
+    flex-shrink: 0;
 }
 </style>
