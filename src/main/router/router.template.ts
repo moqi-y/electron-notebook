@@ -21,11 +21,10 @@ export const routers = [
         }
     }),
 
-    new EventRoute('newWinB', (payload) => {
-        console.log('创建B窗口', payload);
-        const win = new BrowserWindow({ width: 400, height: 300 });
-        win.loadURL('https://example.com/b');
-        return { status: 'success', message: '窗口创建成功' };
+    new EventRoute('getKnowledgeList', (payload) => {
+        const result = curd.find("knowledges");
+        console.log('获取知识库列表', result);
+        return { status: 'success', message: '获取知识库列表成功', data: result };
     }),
 
     new EventRoute('saveFile', (payload) => {

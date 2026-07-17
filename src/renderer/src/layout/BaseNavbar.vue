@@ -37,7 +37,7 @@
 
 <script lang="ts" setup>
 import { useTitle } from '@vueuse/core';
-import { ref, watch } from 'vue'
+import { ref, watch,onMounted  } from 'vue'
 import { useRouter } from 'vue-router'
 import {
     Document,
@@ -103,6 +103,19 @@ const handleOpen = (key: string, keyPath: string[]) => {
 const handleClose = (key: string, keyPath: string[]) => {
     console.log('关闭:', key, keyPath)
 }
+
+const loadKnowledgeList =async()=>{
+    let data = {name:'getKnowledgeList',payload:{}}
+    let res = await window.electron.ipcRenderer.invoke('call-main', data)
+    if (res.data.status=="success") {
+        navbarStore.knowledgeList = res.data.data
+    }
+}
+
+onMounted(() => {
+  loadKnowledgeList()
+})
+
 </script>
 
 <style scoped>

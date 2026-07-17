@@ -1,5 +1,6 @@
 import db from "./config";
 
+
 export async function createKnowledgesTable() {
     // 创建知识库表
     db.exec(`

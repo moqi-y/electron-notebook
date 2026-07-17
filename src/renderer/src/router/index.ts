@@ -38,13 +38,13 @@ const router = createRouter({
 });
 
 // 全局前置导航守卫
-router.beforeEach((to, from, next) => {
-    next();
-})
+// router.beforeEach((to, from, next) => {
+//     next();
+// })
 
 // 全局后置导航守卫
-router.afterEach((to, from) => {
-    console.log('全局后置导航守卫');
-})
+// router.afterEach((to, from) => {
+//     console.log('全局后置导航守卫');
+// })
 
 export default router;

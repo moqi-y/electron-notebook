@@ -1,14 +1,13 @@
 import { defineStore } from 'pinia'
-import { MenuItem } from "../interface/navbar"
 
 export const useNavbarStore = defineStore('navbar', {
   state: () => {
     return {
-      knowledgeList: [] as MenuItem[], 
+      knowledgeList: [] as object[], 
     }
   },
   actions: {
-    setKnowledgeList(knowledgeList: MenuItem[]) { 
+    setKnowledgeList(knowledgeList: object[]) { 
       this.knowledgeList = knowledgeList
     }
   }

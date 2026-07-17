@@ -39,12 +39,11 @@ const handleCreate = async (data: any) => {
         showModal.value = false
         ElMessage.success('知识库创建成功')
         navbarStore.knowledgeList = [...navbarStore.knowledgeList, {
+            id: res.data.data.id,
             name: data.name,
             path: '/books/:id',
         }]
     }
-    console.log("navbarStore.knowledgeList：",navbarStore.knowledgeList);
-    
 }
 
 </script>
