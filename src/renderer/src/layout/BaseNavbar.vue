@@ -4,8 +4,8 @@
             <img src="@assets/icon.png" alt="">
             小鹿记
         </h5>
-        <el-menu active-text-color="#FF8C00" background-color="#eee" class="el-menu-vertical-demo" :default-active="activeIndex"
-            text-color="#262626" @open="handleOpen" @close="handleClose">
+        <el-menu active-text-color="#FF8C00" background-color="#eee" class="el-menu-vertical-demo"
+            :default-active="activeIndex" text-color="#262626" @open="handleOpen" @close="handleClose">
             <!-- 使用 v-for 遍历菜单项 -->
             <template v-for="(item, index) in menuList" :key="index">
                 <!-- 如果有子菜单，使用 el-sub-menu -->
@@ -37,31 +37,27 @@
 
 <script lang="ts" setup>
 import { useTitle } from '@vueuse/core';
-import { ref, shallowRef } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
     Document,
     Menu as IconMenu,
 } from '@element-plus/icons-vue'
+import { MenuItem } from "../interface/navbar"
 
 import { EpStar, EpNotebook } from 'vue-icons-plus/ep'
 import { GrPin } from 'vue-icons-plus/gr'
+import { useNavbarStore } from "@store/index"
 
+let navbarStore = useNavbarStore()
 
 const winTitle = useTitle();
-winTitle.value="工作台";
+winTitle.value = "工作台";
 const router = useRouter()
 
-const activeIndex =ref(0)
-// 定义菜单项类型
-interface MenuItem {
-    name: string
-    icon?: any
-    path: string
-    children?: MenuItem[]
-}
+const activeIndex = ref(0)
 
-const menuList = shallowRef<MenuItem[]>([
+const menuList = ref<MenuItem[]>([
     {
         name: '笔记',
         icon: Document,
@@ -81,24 +77,18 @@ const menuList = shallowRef<MenuItem[]>([
         name: '知识库',
         icon: EpNotebook,
         path: '/books',
-        children: [
-            {
-                name: '默认知识库',
-                path:'/books/:id',
-            },
-            {
-                name: '自定义知识库',
-                path:'/books/:id',
-            }
-        ]
+        children: []
     }
 ])
 
+watch(navbarStore, (newVal) => {
+    menuList.value[3].children = navbarStore.knowledgeList
+})
 
 // 处理菜单项点击 - 路由跳转
 const handleMenuItemClick = (item: MenuItem) => {
     console.log("item:", item);
-    winTitle.value = item.name=='笔记'?'工作台':item.name;
+    winTitle.value = item.name == '笔记' ? '工作台' : item.name;
     if (item.path) {
         router.push(item.path)
     }

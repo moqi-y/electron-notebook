@@ -15,13 +15,18 @@
 import { ref } from 'vue'
 import { GrBook } from 'vue-icons-plus/gr'
 import CreateKnowledgeModal from '@components/CreateKnowledgeModal.vue'
+import { ElMessage } from 'element-plus'
+
+import { useNavbarStore } from "@store/index"
+
+let navbarStore = useNavbarStore()
 
 const showModal = ref(false)
 const createKonwledge = () => {
     showModal.value = true
 }
 
-const handleCreate = async(data: any) => {
+const handleCreate = async (data: any) => {
     console.log('用户提交的数据:', data)
     let dataToMain = {
         name: 'createKnowledge',
@@ -30,6 +35,16 @@ const handleCreate = async(data: any) => {
     // 这里执行你的接口请求，例如: api.createKnowledgeBase(data)
     let res = await window.electron.ipcRenderer.invoke('call-main', dataToMain)
     console.log('主进程返回的数据:', res)
+    if (res.data.status == 'success') {
+        showModal.value = false
+        ElMessage.success('知识库创建成功')
+        navbarStore.knowledgeList = [...navbarStore.knowledgeList, {
+            name: data.name,
+            path: '/books/:id',
+        }]
+    }
+    console.log("navbarStore.knowledgeList：",navbarStore.knowledgeList);
+    
 }
 
 </script>
