@@ -1,9 +1,11 @@
 // main/router/EventRoute.ts
-export class EventRoute {
-    name: string;          // 名字，比如 'newWinA'
-    action: Function;      // 处理函数，比如 (data: any) => { ... }
+export type RouteAction<T = any, R = any> = (payload: T) => R | Promise<R>;
 
-    constructor(name: string, action: Function) {
+export class EventRoute<T = any, R = any> {
+    name: string;
+    action: RouteAction<T, R>;
+
+    constructor(name: string, action: RouteAction<T, R>) {
         this.name = name;
         this.action = action;
     }

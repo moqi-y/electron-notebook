@@ -21,18 +21,15 @@ const createKonwledge = () => {
     showModal.value = true
 }
 
-const handleCreate = (data: any) => {
+const handleCreate = async(data: any) => {
     console.log('用户提交的数据:', data)
     let dataToMain = {
-        name: 'createKonwledge',
+        name: 'createKnowledge',
         payload: data
     }
     // 这里执行你的接口请求，例如: api.createKnowledgeBase(data)
-    window.electron.ipcRenderer.invoke('call-main', dataToMain).then((res: any) => {
-        console.log('创建知识库成功:')
-    }).catch((err: any) => {
-        console.error('创建知识库失败:', err)
-    })
+    let res = await window.electron.ipcRenderer.invoke('call-main', dataToMain)
+    console.log('主进程返回的数据:', res)
 }
 
 </script>

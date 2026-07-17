@@ -1,6 +1,6 @@
 import db from "./config";
 
-export async function createTable() {
+export async function createKnowledgesTable() {
     // 创建知识库表
     db.exec(`
         CREATE TABLE IF NOT EXISTS 
@@ -12,7 +12,9 @@ export async function createTable() {
             updatedAt TEXT
         )
         `)
+}
 
+export async function createQuestionsTable() {
     // 创建知识库内容表
     db.exec(`
         CREATE TABLE IF NOT EXISTS

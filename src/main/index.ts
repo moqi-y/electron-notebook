@@ -28,8 +28,13 @@ app.whenReady().then(() => {
   let MainWindow = new MainFrame();
   MainWindow.create()
 
-  ipcMain.handle('call-main', (_, data) => {
-     router.route(data)
+  ipcMain.handle('call-main', async(_, data) => {
+    try {
+      const result = await router.route(data);
+      return { success: true, data: result };
+    } catch (error:any) {
+      return { success: false, error: error.message };
+    }
   })
 
   app.on('activate', function () {
