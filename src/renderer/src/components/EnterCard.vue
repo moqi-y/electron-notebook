@@ -23,7 +23,16 @@ const createKonwledge = () => {
 
 const handleCreate = (data: any) => {
     console.log('用户提交的数据:', data)
+    let dataToMain = {
+        name: 'createKonwledge',
+        payload: data
+    }
     // 这里执行你的接口请求，例如: api.createKnowledgeBase(data)
+    window.electron.ipcRenderer.invoke('call-main', dataToMain).then((res: any) => {
+        console.log('创建知识库成功:')
+    }).catch((err: any) => {
+        console.error('创建知识库失败:', err)
+    })
 }
 
 </script>

@@ -66,14 +66,12 @@ const emit = defineEmits<{
 interface FormData {
     name: string
     description: string
-    visibility: 'collaborator' | 'public' | 'private'
 }
 
 // 表单状态
 const formData = ref<FormData>({
     name: '',
     description: '',
-    visibility: 'collaborator'
 })
 
 // 表单验证：知识库名称不能为空

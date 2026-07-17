@@ -1,41 +1,12 @@
-import { app, shell, BrowserWindow, ipcMain,screen } from 'electron'
-import { join } from 'path'
-import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import icon from '../../resources/icon.png?asset'
+import { app, BrowserWindow, ipcMain } from 'electron'
+import { electronApp, optimizer } from '@electron-toolkit/utils'
+import MainFrame from './frame/MainFrame';
+import { EventRouter } from './router/EventRouter';
+import { routers } from './router/router.template'
 
-function createWindow(): void {
-  const { width, height } = screen.getPrimaryDisplay().workAreaSize;
-  // Create the browser window.
-  const mainWindow = new BrowserWindow({
-    width: parseInt(width * 0.7 + ''),
-    height: parseInt(height * 0.8 + ''),
-    show: false,
-    icon: icon,
-    autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
-    }
-  })
+const router = new EventRouter();
 
-  mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
-  })
-
-  mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
-    return { action: 'deny' }
-  })
-
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
-  } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
-  }
-}
+router.addRoutes(routers);
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
@@ -53,13 +24,18 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
+  // 注意这里的新建对象的位置
+  let MainWindow = new MainFrame();
+  MainWindow.create()
 
-  createWindow()
+  ipcMain.handle('call-main', (_, data) => {
+     router.route(data)
+  })
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) MainWindow.create()
   })
 })
 
