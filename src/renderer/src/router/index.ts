@@ -29,6 +29,11 @@ const routes = [
                 component: () => import('@views/BookDetail.vue')
 }
         ]
+    },
+    {
+        path:'/doc',
+        name: '文档',
+        component: () => import('@views/DocumentDetail.vue')
     }
 ]
 

@@ -40,6 +40,7 @@ const onTabChange = (key: string) => {
 <style scoped>
 .home {
     width: 100%;
+    margin-left: 20px;
 }
 
 .box-title {
@@ -61,7 +62,7 @@ const onTabChange = (key: string) => {
     margin-right: 20px;
 }
 
-.tabs{
+.tabs {
     width: fit-content;
     margin: 0 0 20px 5px;
 }

@@ -4,3 +4,10 @@ export interface MenuItem {
     path: string
     children?: MenuItem[]
 }
+
+
+export interface MenuList {
+    id: String,
+    title: String,
+    createAt: String,
+}

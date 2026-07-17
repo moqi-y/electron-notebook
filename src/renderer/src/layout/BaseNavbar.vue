@@ -7,9 +7,9 @@
         <el-menu active-text-color="#FF8C00" background-color="#eee" class="el-menu-vertical-demo"
             :default-active="activeIndex" text-color="#262626" @open="handleOpen" @close="handleClose">
             <!-- 使用 v-for 遍历菜单项 -->
-            <template v-for="(item, index) in menuList" :key="index">
+            <template v-for="(item, index) in menuList" :key="String(index)">
                 <!-- 如果有子菜单，使用 el-sub-menu -->
-                <el-sub-menu v-if="item.children && item.children.length > 0" :index="index">
+                <el-sub-menu v-if="item.children && item.children.length > 0" :index="String(index)">
                     <template #title>
                         <el-icon size="19">
                             <component :is="item.icon" />
@@ -17,14 +17,14 @@
                         <span>{{ item.name }}</span>
                     </template>
                     <!-- 渲染子菜单项 -->
-                    <el-menu-item v-for="(subItem, subIndex) in item.children" :key="subIndex"
-                        :index="`${index}-${subIndex}`" @click="handleMenuItemClick(subItem)">
+                    <el-menu-item v-for="(subItem, subIndex) in item.children" :key="String(subIndex)"
+                        :index="`${index}-${subIndex}`" @click="handleMenuItemClick(subItem, 'books')">
                         <span>{{ subItem.name }}</span>
                     </el-menu-item>
                 </el-sub-menu>
 
                 <!-- 如果没有子菜单，直接使用 el-menu-item -->
-                <el-menu-item v-else :index="index" @click="handleMenuItemClick(item)">
+                <el-menu-item v-else :index="index" @click="handleMenuItemClick(item, null)">
                     <el-icon size="19">
                         <component :is="item.icon" />
                     </el-icon>
@@ -37,7 +37,7 @@
 
 <script lang="ts" setup>
 import { useTitle } from '@vueuse/core';
-import { ref, watch,onMounted  } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
     Document,
@@ -48,6 +48,8 @@ import { MenuItem } from "../interface/navbar"
 import { EpStar, EpNotebook } from 'vue-icons-plus/ep'
 import { GrPin } from 'vue-icons-plus/gr'
 import { useNavbarStore } from "@store/index"
+
+const emit = defineEmits(['handleClickBook'])
 
 let navbarStore = useNavbarStore()
 
@@ -86,9 +88,9 @@ watch(navbarStore, (newVal) => {
 })
 
 // 处理菜单项点击 - 路由跳转
-const handleMenuItemClick = (item: MenuItem) => {
-    console.log("item:", item);
+const handleMenuItemClick = (item: MenuItem, type: any | null) => {
     winTitle.value = item.name == '笔记' ? '工作台' : item.name;
+    emit('handleClickBook', [item, type])
     if (item.path) {
         router.push(item.path)
     }
@@ -104,16 +106,16 @@ const handleClose = (key: string, keyPath: string[]) => {
     console.log('关闭:', key, keyPath)
 }
 
-const loadKnowledgeList =async()=>{
-    let data = {name:'getKnowledgeList',payload:{}}
+const loadKnowledgeList = async () => {
+    let data = { name: 'getKnowledgeList', payload: {} }
     let res = await window.electron.ipcRenderer.invoke('call-main', data)
-    if (res.data.status=="success") {
+    if (res.data.status == "success") {
         navbarStore.knowledgeList = res.data.data
     }
 }
 
 onMounted(() => {
-  loadKnowledgeList()
+    loadKnowledgeList()
 })
 
 </script>

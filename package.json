@@ -24,10 +24,13 @@
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
     "@vueuse/core": "^14.3.0",
+    "@wangeditor/editor": "^5.1.23",
+    "@wangeditor/editor-for-vue": "^5.1.12",
     "better-sqlite3": "^12.11.1",
     "electron-updater": "^6.3.9",
     "element-plus": "^2.14.3",
     "pinia": "^3.0.4",
+    "uuid": "^14.0.1",
     "vue-icons-plus": "^0.1.8",
     "vue-router": "^5.1.0"
   },
