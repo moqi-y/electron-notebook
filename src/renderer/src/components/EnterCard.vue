@@ -1,5 +1,5 @@
 <template>
-    <div class="box">
+    <div class="box" @click="createKonwledge">
         <el-icon size="24" color="#a1b3ff">
             <GrBook />
         </el-icon>
@@ -8,11 +8,23 @@
             <div class="sub-title">使用知识库整理知识</div>
         </div>
     </div>
+    <CreateKnowledgeModal v-model:visible="showModal" @submit="handleCreate" />
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { GrBook } from 'vue-icons-plus/gr'
+import CreateKnowledgeModal from '@components/CreateKnowledgeModal.vue'
 
+const showModal = ref(false)
+const createKonwledge = () => {
+    showModal.value = true
+}
+
+const handleCreate = (data: any) => {
+    console.log('用户提交的数据:', data)
+    // 这里执行你的接口请求，例如: api.createKnowledgeBase(data)
+}
 
 </script>
 
@@ -36,6 +48,7 @@ import { GrBook } from 'vue-icons-plus/gr'
     align-items: flex-start;
     font-size: 14px;
     color: #1f1f1f;
+    margin-left: -10px;
 }
 
 .sub-title {

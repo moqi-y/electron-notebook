@@ -52,6 +52,7 @@ import { GrDocumentNotes, GrErase } from 'vue-icons-plus/gr'
     align-items: flex-start;
     font-size: 14px;
     color: #1f1f1f;
+    margin-left: -10px;
 }
 
 .sub-title {

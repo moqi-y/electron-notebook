@@ -22,7 +22,7 @@
                         <div class="opt-list">
                            <!-- 收藏 -->
                             <div>
-                                <EpStar size="16"/>
+                                <EpStar size="16" color="#ff513b"/>
                                 <span>收藏</span>
                             </div>
                             <!-- 删除 -->
@@ -113,7 +113,7 @@ const onClickOutside = () => {
     height: 50px;
     opacity: 0.5;
     cursor: pointer;
-    /* visibility: hidden; */
+    visibility: hidden;
 }
 .opt-list{
     width: 100%;
