@@ -6,3 +6,7 @@ out
 *.log*
 notebook.db
 *.db
+*.sqlite
+*.db-shm
+*.db-wal
+
