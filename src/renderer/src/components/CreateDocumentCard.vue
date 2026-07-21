@@ -15,21 +15,104 @@
             </div>
         </template>
         <div class="pop-list">
-            <div class="pop-item">
-                <GrDocumentNotes size="14" color="#4ac8ff"/>
+            <div class="pop-item" @click="handleCreateDocument">
+                <GrDocumentNotes size="14" color="#4ac8ff" />
                 <span>新建文档</span>
             </div>
-            <div class="pop-item">
-                <GrErase size="14" color="#4ac8ff"/>
+            <div class="pop-item" @click="handleCreateNote">
+                <GrErase size="14" color="#4ac8ff" />
                 <span>新建小记</span>
             </div>
         </div>
     </el-popover>
+
+    <!-- 选择知识库弹窗（"新建文档" 走这里） -->
+    <SelectKnowledgeModal
+        v-model:visible="showKnowledgeModal"
+        :knowledgeList="knowledgeOptions"
+        :loading="knowledgeLoading"
+        @submit="onKnowledgeSelected"
+    />
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { Document, ArrowDown } from '@element-plus/icons-vue'
 import { GrDocumentNotes, GrErase } from 'vue-icons-plus/gr'
+import { ElMessage } from 'element-plus'
+
+import SelectKnowledgeModal, { type KnowledgeOption } from './SelectKnowledgeModal.vue'
+import { useNavbarStore } from '@store/index'
+import { api } from '../utils/ipc'
+
+const emit = defineEmits<{
+    /** 新建小记成功后通知父组件（父组件负责跳转） */
+    (e: 'created', payload: { docId: number; knowledgeId: number | null }): void
+}>()
+
+const navbarStore = useNavbarStore()
+
+// 弹窗状态
+const showKnowledgeModal = ref(false)
+const knowledgeLoading = ref(false)
+
+// 知识库列表（用 store 已有数据；如果空就现拉一次）
+const knowledgeOptions = ref<KnowledgeOption[]>([])
+
+const ensureKnowledgeList = async () => {
+    if (navbarStore.knowledgeList.length > 0) {
+        knowledgeOptions.value = navbarStore.knowledgeList
+            .filter((k) => k.id != null)
+            .map((k) => ({ id: k.id as number, name: k.name }))
+        return
+    }
+    knowledgeLoading.value = true
+    const res = await api.getKnowledgeList()
+    knowledgeLoading.value = false
+    if (res.ok) {
+        knowledgeOptions.value = res.data.map((k) => ({ id: k.id, name: k.name }))
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+// ========== "新建文档" 入口 ==========
+const handleCreateDocument = async () => {
+    // popover 是 hover 触发的，点击后要手动关掉
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    await ensureKnowledgeList()
+    if (knowledgeOptions.value.length === 0) {
+        ElMessage.warning('还没有知识库，请先创建一个')
+        return
+    }
+    showKnowledgeModal.value = true
+}
+
+const onKnowledgeSelected = async ({ knowledgeId }: { knowledgeId: number }) => {
+    const res = await api.createDocument({ knowledgeId })
+    if (res.ok) {
+        ElMessage.success('文档已创建')
+        emit('created', { docId: res.data.id, knowledgeId: res.data.knowledgeId })
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+// ========== "新建小记" 入口 ==========
+const handleCreateNote = async () => {
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    const res = await api.createDocument({ knowledgeId: null })
+    if (res.ok) {
+        ElMessage.success('小记已创建')
+        emit('created', { docId: res.data.id, knowledgeId: null })
+    } else {
+        ElMessage.error(res.message)
+    }
+}
+
+onMounted(() => {
+    ensureKnowledgeList()
+})
 </script>
 
 <style scoped>
@@ -78,15 +161,15 @@ import { GrDocumentNotes, GrErase } from 'vue-icons-plus/gr'
     align-items: center;
     height: 40px;
     cursor: pointer;
-    padding:0 8px;
+    padding: 0 8px;
 }
 
-.pop-item span{
+.pop-item span {
     margin-left: 6px;
 }
+
 .pop-item:hover {
     background-color: #f5f5f5;
     border-radius: 6px;
 }
-
 </style>

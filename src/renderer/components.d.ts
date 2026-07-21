@@ -22,12 +22,15 @@ declare module 'vue' {
     ElInput: typeof import('element-plus/es')['ElInput']
     ElMenu: typeof import('element-plus/es')['ElMenu']
     ElMenuItem: typeof import('element-plus/es')['ElMenuItem']
+    ElOption: typeof import('element-plus/es')['ElOption']
     ElPopover: typeof import('element-plus/es')['ElPopover']
+    ElSelect: typeof import('element-plus/es')['ElSelect']
     ElSubMenu: typeof import('element-plus/es')['ElSubMenu']
     EnterCard: typeof import('./src/components/EnterCard.vue')['default']
     HomeDocList: typeof import('./src/components/HomeDocList.vue')['default']
     MyTabs: typeof import('./src/components/MyTabs.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SelectKnowledgeModal: typeof import('./src/components/SelectKnowledgeModal.vue')['default']
   }
 }
