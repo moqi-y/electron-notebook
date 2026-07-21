@@ -22,6 +22,7 @@ nsis:
   installerIcon: 'build/icon.ico'
   uninstallerIcon: 'build/icon.ico'
   installerHeaderIcon: 'build/icon.ico' # 可选，用于一键安装程序[citation:8]
+  oneClick: false
   allowToChangeInstallationDirectory: true
 mac:
   entitlementsInherit: build/entitlements.mac.plist
