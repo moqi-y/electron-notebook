@@ -13,11 +13,16 @@ asarUnpack:
   - resources/**
 win:
   executableName: electron-notebook
+  icon: 'build/icon.ico'  # 应用本身的图标
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
+  installerIcon: 'build/icon.ico'
+  uninstallerIcon: 'build/icon.ico'
+  installerHeaderIcon: 'build/icon.ico' # 可选，用于一键安装程序[citation:8]
+  allowToChangeInstallationDirectory: true
 mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:

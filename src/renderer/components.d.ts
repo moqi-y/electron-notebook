@@ -11,7 +11,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    BaseNavbar: typeof import('./src/components/layout/BaseNavbar.vue')['default']
     CreateDocumentCard: typeof import('./src/components/CreateDocumentCard.vue')['default']
     CreateKnowledgeModal: typeof import('./src/components/CreateKnowledgeModal.vue')['default']
     DocumentMenu: typeof import('./src/components/DocumentMenu.vue')['default']
@@ -23,17 +22,12 @@ declare module 'vue' {
     ElInput: typeof import('element-plus/es')['ElInput']
     ElMenu: typeof import('element-plus/es')['ElMenu']
     ElMenuItem: typeof import('element-plus/es')['ElMenuItem']
-    ElMenuItemGroup: typeof import('element-plus/es')['ElMenuItemGroup']
-    ElOption: typeof import('element-plus/es')['ElOption']
     ElPopover: typeof import('element-plus/es')['ElPopover']
-    ElRow: typeof import('element-plus/es')['ElRow']
-    ElSelect: typeof import('element-plus/es')['ElSelect']
     ElSubMenu: typeof import('element-plus/es')['ElSubMenu']
     EnterCard: typeof import('./src/components/EnterCard.vue')['default']
     HomeDocList: typeof import('./src/components/HomeDocList.vue')['default']
     MyTabs: typeof import('./src/components/MyTabs.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
-    Versions: typeof import('./src/components/Versions.vue')['default']
   }
 }
