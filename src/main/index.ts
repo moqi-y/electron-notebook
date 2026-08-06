@@ -13,7 +13,7 @@
  *   我们的业务调用都希望拿返回值，所以统一用 handle。
  */
 
-import { app, BrowserWindow, ipcMain, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Tray, Menu, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import MainFrame from './frame/MainFrame'
 import { EventRouter } from './router/EventRouter'
@@ -38,7 +38,7 @@ ipcMain.handle('call-main', async (_, data: { name: string; payload?: unknown })
   }
 })
 
-let tray:Tray;
+let tray: Tray;
 app.whenReady().then(() => {
   // 3. 先建表 —— 保证渲染端任何 IPC 调用都能查到表
   runMigrations()
@@ -59,8 +59,34 @@ app.whenReady().then(() => {
   mainWindow.create()
 
   // 系统托盘
-  tray = new Tray(icon)
-  tray.setToolTip('小鹿记')
+  tray = new Tray(icon);
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: '显示主界面',
+      click: () => {
+        if (mainWindow) mainWindow.show();
+      }
+    },
+    {
+      label: '退出应用',
+      click: async () => {
+        // if (mainWindow) {
+        //   const response = await dialog.showMessageBox({
+        //     type: 'question',
+        //     buttons: ['取消', '确定退出'],
+        //     message: '确定要退出吗？请确认已保存所有数据，否则可能丢失！'
+        //   });
+        //   // 如果用户点了“确定退出”（返回值索引为 1），则真正关闭窗口
+        //   if (response.response === 1) {
+        //     mainWindow.destroy();
+        //   }
+        // };
+        app.quit();
+      }
+    }
+  ]);
+  tray.setToolTip('小鹿记');
+  tray.setContextMenu(contextMenu);
   tray.on('click', () => {
     mainWindow.show()
   })
@@ -73,7 +99,7 @@ app.whenReady().then(() => {
 
 // 8. 所有窗口关闭时退出（macOS 除外，它惯例是保持应用活跃）
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
+  if (process.platform !== 'darwin') {  // darwin就是苹果macOS系统
     app.quit()
   }
 })

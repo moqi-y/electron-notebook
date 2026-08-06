@@ -34,6 +34,14 @@ export default class MainFrame {
             }
         })
 
+        this.#frame.on('close', (event) => {
+            // 判断：如果窗口是可见的，则阻止真正关闭，改为隐藏
+            if (this.#frame && this.#frame.isVisible()) {
+                event.preventDefault();   // 阻止窗口销毁
+                this.#frame.hide();        // 隐藏窗口（系统托盘里保留）
+            }
+        });
+
         this.#frame.webContents.setWindowOpenHandler((details) => {
             shell.openExternal(details.url)
             return { action: 'deny' }
@@ -50,6 +58,16 @@ export default class MainFrame {
     show() {
         if (this.#frame) {
             this.#frame.show()
+        }
+    }
+    hide() {
+        if (this.#frame) {
+            this.#frame.hide()
+        }
+    }
+    destroy() {
+        if (this.#frame) {
+            this.#frame.destroy()
         }
     }
 }
