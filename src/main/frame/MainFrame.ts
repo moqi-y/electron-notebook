@@ -47,5 +47,10 @@ export default class MainFrame {
             this.#frame.loadFile(join(__dirname, '../renderer/index.html'))
         }
     }
+    show() {
+        if (this.#frame) {
+            this.#frame.show()
+        }
+    }
 }
 

@@ -13,12 +13,13 @@
  *   我们的业务调用都希望拿返回值，所以统一用 handle。
  */
 
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, Tray } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import MainFrame from './frame/MainFrame'
 import { EventRouter } from './router/EventRouter'
 import { routers } from './router/router.template'
 import { runMigrations } from './database/migrate'
+import icon from '../../resources/icon.png?asset'
 
 // 1. 初始化路由
 const router = new EventRouter()
@@ -37,6 +38,7 @@ ipcMain.handle('call-main', async (_, data: { name: string; payload?: unknown })
   }
 })
 
+let tray:Tray;
 app.whenReady().then(() => {
   // 3. 先建表 —— 保证渲染端任何 IPC 调用都能查到表
   runMigrations()
@@ -55,6 +57,13 @@ app.whenReady().then(() => {
   // 7. 创建主窗口
   const mainWindow = new MainFrame()
   mainWindow.create()
+
+  // 系统托盘
+  tray = new Tray(icon)
+  tray.setToolTip('小鹿记')
+  tray.on('click', () => {
+    mainWindow.show()
+  })
 
   app.on('activate', function () {
     // macOS: dock 图标被点击且没有窗口时重新创建
