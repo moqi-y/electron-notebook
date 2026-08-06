@@ -70,18 +70,18 @@ app.whenReady().then(() => {
     {
       label: '退出应用',
       click: async () => {
-        // if (mainWindow) {
-        //   const response = await dialog.showMessageBox({
-        //     type: 'question',
-        //     buttons: ['取消', '确定退出'],
-        //     message: '确定要退出吗？请确认已保存所有数据，否则可能丢失！'
-        //   });
-        //   // 如果用户点了“确定退出”（返回值索引为 1），则真正关闭窗口
-        //   if (response.response === 1) {
-        //     mainWindow.destroy();
-        //   }
-        // };
-        app.quit();
+        if (mainWindow) {
+          const response = await dialog.showMessageBox({
+            type: 'question',
+            buttons: ['取消', '确定退出'],
+            message: '确定要退出吗？请确认已保存所有数据，否则可能丢失！'
+          });
+          // 如果用户点了“确定退出”（返回值索引为 1），则真正关闭窗口
+          if (response.response === 1) {
+            mainWindow.destroy();
+            app.quit();
+          }
+        };
       }
     }
   ]);
