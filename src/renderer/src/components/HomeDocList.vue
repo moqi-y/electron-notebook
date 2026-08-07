@@ -77,23 +77,6 @@ const toggleStar = async (doc: DocumentDTO) => {
     }
 }
 
-// const removeDoc = async (doc: DocumentDTO) => {
-//     try {
-//         await ElMessageBox.confirm(`确定删除「${doc.title || '未命名文档'}」吗？`, '提示', {
-//             type: 'warning',
-//         })
-//     } catch {
-//         return // 用户取消
-//     }
-//     const res = await api.deleteDocument(doc.id)
-//     if (res.ok) {
-//         docs.value = docs.value.filter((d) => d.id !== doc.id)
-//         ElMessage.success('已删除')
-//     } else {
-//         ElMessage.error(res.message)
-//     }
-// }
-
 const removeDocRecords = (doc: DocumentDTO) => {
     ElMessageBox.confirm(`确定删除【 ${doc.title || '未命名文档'} 】的浏览记录吗？`, '提示', {
         type: 'warning',

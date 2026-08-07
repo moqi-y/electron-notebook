@@ -23,28 +23,28 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CreateDocumentCard from '@components/CreateDocumentCard.vue'
 import EnterCard from '@components/EnterCard.vue'
-import MyTabs from '@components/MyTabs.vue'
+// import MyTabs from '@components/MyTabs.vue'
 import HomeDocList from '@components/HomeDocList.vue'
 import { useDocumentStore } from '@store/index'
 
 const router = useRouter()
 const documentStore = useDocumentStore()
-const activeTab = ref('edit')
-const tabList = ref([
-    { key: 'edit', label: '最近浏览记录' },
-    // { key: 'view', label: '浏览过' }
-])
+// const activeTab = ref('edit')
+// const tabList = ref([
+//     { key: 'edit', label: '最近浏览记录' },
+//     // { key: 'view', label: '浏览过' }
+// ])
 
 // 文档创建成功后，触发 HomeDocList 刷新（同时跳转到对应编辑器）
 const refreshKey = ref(0)
 
-const onTabChange = (key: string) => {
-    if (key === 'edit') {
-        activeTab.value = 'edit'
-    } else if (key === 'view') {
-        activeTab.value = 'view'
-    }
-}
+// const onTabChange = (key: string) => {
+//     if (key === 'edit') {
+//         activeTab.value = 'edit'
+//     } else if (key === 'view') {
+//         activeTab.value = 'view'
+//     }
+// }
 
 const onDocumentCreated = ({ docId, knowledgeId }: { docId: number; knowledgeId: number | null }) => {
     // 刷新首页列表
