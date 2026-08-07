@@ -10,8 +10,8 @@
         <div class="editor-wrapper" :class="{ disabled: !doc }">
             <Toolbar style="border-bottom: 1px solid #ccc" :editor="editorRef" :defaultConfig="toolbarConfig"
                 mode="simple" />
-            <Editor style="height: 500px; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig"
-                mode="default" @onCreated="handleCreated" @onChange="handleChange" />
+            <Editor style="height: 80dvh; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig"
+            mode="default" @onCreated="handleCreated" @onChange="handleChange" />
         </div>
     </div>
 </template>
@@ -67,6 +67,7 @@ const handleChange = () => {
     if (!doc.value) return
     if (saveTimer) clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
+        console.log(valueHtml.value)
         if (valueHtml.value !== lastSavedContent) {
             saveContent()
         }
@@ -143,7 +144,7 @@ onBeforeUnmount(() => {
 
 .placeholder {
     color: #999;
-    font-size: 14px;
+    /* font-size: 14px; */
 }
 
 .saving {

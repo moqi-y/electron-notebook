@@ -1,4 +1,4 @@
-@import './base.css';
+/* @import './base.css'; */
 
 /* 引入字体文件 */
 @font-face {
@@ -15,6 +15,9 @@
   font-style: normal;
 } */
 
+*{
+    font-family: 'pingfang';
+}
 
 /* 设置为全局字体 */
 body {
