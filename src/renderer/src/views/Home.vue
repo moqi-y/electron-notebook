@@ -11,7 +11,8 @@
         </div>
         <div class="box-title">文档</div>
         <div class="document">
-            <MyTabs class="tabs" v-model="activeTab" :tabs="tabList" @change="onTabChange" />
+            <!-- <MyTabs class="tabs" v-model="activeTab" :tabs="tabList" @change="onTabChange" /> -->
+             <span style="font-size: 12px;font-weight:bold;color: #ccc;">最近浏览记录</span>
             <HomeDocList :key="refreshKey" />
         </div>
     </div>
@@ -30,15 +31,19 @@ const router = useRouter()
 const documentStore = useDocumentStore()
 const activeTab = ref('edit')
 const tabList = ref([
-    { key: 'edit', label: '编辑过' },
-    { key: 'view', label: '浏览过' }
+    { key: 'edit', label: '最近浏览记录' },
+    // { key: 'view', label: '浏览过' }
 ])
 
 // 文档创建成功后，触发 HomeDocList 刷新（同时跳转到对应编辑器）
 const refreshKey = ref(0)
 
 const onTabChange = (key: string) => {
-    console.log('当前切换到:', key)
+    if (key === 'edit') {
+        activeTab.value = 'edit'
+    } else if (key === 'view') {
+        activeTab.value = 'view'
+    }
 }
 
 const onDocumentCreated = ({ docId, knowledgeId }: { docId: number; knowledgeId: number | null }) => {
