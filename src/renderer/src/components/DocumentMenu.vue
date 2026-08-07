@@ -2,7 +2,7 @@
     <div class="menu-container">
         <div class="title">
             <span>{{ knowledge?.name || '知识库' }}</span>
-            <BsFillPlusSquareFill color="#bea1ff" @click="handleCreateDoc" />
+            <BsFillPlusSquareFill color="#bea1ff" @click="handleCreateDoc"/>
         </div>
         <el-divider />
         <div v-if="loading" class="empty">加载中...</div>
@@ -11,6 +11,10 @@
             :class="{ active: activeId === item.id }" @click="handleItemClick(item, index)">
             <FcDocument size="14" style="margin-right: 6px" />
             <span class="item-title">{{ item.title || '未命名文档' }}</span>
+            <!-- 删除文档,阻止冒泡 -->
+            <el-icon color="rgb(245, 108, 108)" @click.stop="deleteDoc(item)">
+                <DeleteFilled />
+            </el-icon>
         </div>
     </div>
 </template>
@@ -18,13 +22,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { DeleteFilled } from '@element-plus/icons-vue'
 import { BsFillPlusSquareFill } from 'vue-icons-plus/bs'
 import { FcDocument } from 'vue-icons-plus/fc'
 
 import { useDocumentStore } from '@store/index'
 import { api } from '../utils/ipc'
 import type { DocumentDTO, KnowledgeDTO } from '../utils/types'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 // 路由：/books/:id  时取 id
 const route = useRoute()
@@ -103,6 +108,32 @@ const handleCreateDoc = async () => {
     } else {
         ElMessage.error(res.message)
     }
+}
+
+/**
+ * 删除文档
+ * @param doc 文档
+ */
+const deleteDoc = async (doc: DocumentDTO) => {
+    ElMessageBox.confirm('确定要删除该文档吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+    }).then(async () => {
+        const res = await api.deleteDocument(doc.id)
+        if (res.ok) {
+            ElMessage.success('文档已删除')
+            menuList.value = menuList.value.filter((item) => item.id !== doc.id)
+            if (activeId.value === doc.id) {
+                activeId.value = null
+            }
+        } else {
+            ElMessage.error(res.message)
+        }
+    })
+        .catch(() => {
+            ElMessage.info('已取消删除')
+        })
 }
 
 watch(
