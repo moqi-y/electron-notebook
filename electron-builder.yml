@@ -1,5 +1,5 @@
 appId: com.electron.app
-productName: electron-notebook
+productName: '小鹿记'
 directories:
   buildResources: build
 files:

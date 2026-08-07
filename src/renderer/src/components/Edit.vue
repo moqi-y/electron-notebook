@@ -11,7 +11,7 @@
             <Toolbar style="border-bottom: 1px solid #ccc" :editor="editorRef" :defaultConfig="toolbarConfig"
                 mode="simple" />
             <Editor style="height: 500px; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig"
-                mode="simple" @onCreated="handleCreated" @onChange="handleChange" />
+                mode="default" @onCreated="handleCreated" @onChange="handleChange" />
         </div>
     </div>
 </template>
@@ -27,7 +27,10 @@ import type { DocumentDTO } from '../utils/types'
 const props = defineProps<{ id?: string | number }>()
 
 const editorRef = shallowRef()
-const toolbarConfig = {}
+const toolbarConfig = {
+    // 禁用功能
+     excludeKeys: ['group-video', 'group-image']
+}
 const editorConfig = { placeholder: '请输入内容...' }
 
 const doc = ref<DocumentDTO | null>(null)

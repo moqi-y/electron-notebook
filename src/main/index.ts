@@ -73,6 +73,7 @@ app.whenReady().then(() => {
         if (mainWindow) {
           const response = await dialog.showMessageBox({
             type: 'question',
+            title: '确认退出？',
             buttons: ['取消', '确定退出'],
             message: '确定要退出吗？请确认已保存所有数据，否则可能丢失！'
           });
