@@ -134,7 +134,10 @@ electron-notebook/
 │               ├── ipc.ts           #    类型化 RPC 客户端
 │               └── types.ts         #    DTO 类型
 ├── docs/
-│   └── ROADMAP.md                   # 🛣 详细改进路线图
+│   ├── ROADMAP.md                   # 🛣 详细改进路线图
+│   └── build-linux.md               # 🐧 Linux 打包指南（WSL2）
+├── scripts/
+│   └── build-linux-wsl.sh           # WSL2 构建脚本
 ├── build/                           # 打包资源（icon / 权限）
 ├── electron.vite.config.ts
 ├── electron-builder.yml
@@ -202,10 +205,17 @@ npm run dev
 npm run typecheck
 
 # 4. 打包成安装包
-npm run build:win     # Windows
-npm run build:mac     # macOS
-npm run build:linux   # Linux
+npm run build:win        # Windows
+npm run build:mac        # macOS
+npm run build:linux:wsl  # Linux（必须在 WSL2 里构建，见下方说明）
 ```
+
+> ⚠️ **Linux 包不能用 `npm run build:linux`**：Windows 缺少 AppImage 所需的符号链接权限、
+> 也缺少 deb 打包要的 Ruby `fpm`；更致命的是 `better-sqlite3` 是原生模块，
+> 在 Windows 上编译出的是 PE 格式二进制，打进 Linux 包会导致应用一启动就崩。
+>
+> 请改用 `npm run build:linux:wsl`（经由 WSL2 构建），完整环境准备与排错见
+> **[docs/build-linux.md](./docs/build-linux.md)**。
 
 > 💡 第一次启动时，主进程会自动执行 `runMigrations()` 创建表结构。开发模式下数据库位于 `src/db/notebook.db`，打包后在 `userData` 目录。
 

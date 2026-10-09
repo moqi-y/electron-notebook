@@ -5,6 +5,8 @@ directories:
 files:
   - '!**/.vscode/*'
   - '!src/*'
+  - '!scripts/*'
+  - '!docs/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
@@ -37,13 +39,23 @@ dmg:
 linux:
   target:
     - AppImage
-    - snap
     - deb
-  maintainer: electronjs.org
+  # 模板残留的 electronjs.org 会写进 deb 包元数据，必须换成自己的联系方式
+  maintainer: yuanzhenwork@qq.com
   category: Utility
+  # 把 package.json 的 desktopName 同步进 .desktop 的 StartupWMClass，
+  # 否则 Linux 桌面环境下窗口和启动器图标关联不上（日志里那条警告）
+  syncDesktopName: true
 appImage:
   artifactName: ${name}-${version}.${ext}
-npmRebuild: false
+# 必须为 true：关掉的话 electron-builder 会直接复制本机的 node_modules，
+# better-sqlite3 会把 Windows 的 .node（PE 格式）打进 Linux 包，
+# 结果是包能打出来但一启动就崩。必须在目标平台的机器上构建。
+npmRebuild: true
+# ⚠️ 以下 publish 配置是模板占位符，尚未接入真实更新服务。
+# electron-updater 已安装但代码里没有任何 autoUpdater 调用，所以目前是惰性的。
+# 真要启用自动更新时（见 docs/ROADMAP.md 第 5 条），务必把 url 换成真实地址，
+# 否则 `--publish` 会往 example.com 发请求并失败。
 publish:
   provider: generic
   url: https://example.com/auto-updates

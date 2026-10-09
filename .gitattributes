@@ -1,0 +1,5 @@
+# 强制 .sh 用 LF，否则在 Windows 上 checkout 成 CRLF 会让 bash 报错
+*.sh text eol=lf
+
+# 锁文件不参与换行转换，避免 diff 噪音
+package-lock.json -diff
