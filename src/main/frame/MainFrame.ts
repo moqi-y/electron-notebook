@@ -42,8 +42,15 @@ export default class MainFrame {
             }
         });
 
-        this.#frame.webContents.setWindowOpenHandler((details) => {
-            shell.openExternal(details.url)
+        this.#frame.webContents.setWindowOpenHandler(({ url }) => {
+            // 外部链接协议白名单：只放行 http/https。
+            // 富文本正文属于用户输入，如果无脑丢给 shell.openExternal，
+            // 一个 file:// 或自定义协议链接就可能触发本地程序执行。
+            if (/^https?:\/\//i.test(url)) {
+                void shell.openExternal(url)
+            } else {
+                console.warn('[MainFrame] 已拦截非 http(s) 外链：', url)
+            }
             return { action: 'deny' }
         })
 

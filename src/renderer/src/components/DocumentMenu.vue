@@ -7,8 +7,8 @@
         <el-divider />
         <div v-if="loading" class="empty">加载中...</div>
         <div v-else-if="!menuList.length" class="empty">还没有文档，点 + 新建一篇吧</div>
-        <div v-for="(item, index) in menuList" :key="item.id" class="menu-item"
-            :class="{ active: activeId === item.id }" @click="handleItemClick(item, index)">
+        <div v-for="item in menuList" :key="item.id" class="menu-item"
+            :class="{ active: activeId === item.id }" @click="handleItemClick(item)">
             <FcDocument size="14" style="margin-right: 6px" />
             <span class="item-title">{{ item.title || '未命名文档' }}</span>
             <!-- 删除文档,阻止冒泡 -->
@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { DeleteFilled } from '@element-plus/icons-vue'
 import { BsFillPlusSquareFill } from 'vue-icons-plus/bs'
 import { FcDocument } from 'vue-icons-plus/fc'
@@ -33,7 +33,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 
 // 路由：/books/:id  时取 id
 const route = useRoute()
-const router = useRouter()
 const documentStore = useDocumentStore()
 
 const knowledgeId = computed<number | null>(() => {
@@ -82,15 +81,21 @@ const loadDocuments = async () => {
     }
 }
 
+/**
+ * 打开文档
+ *
+ * 注意：这里只更新 store，不再 router.push('/doc')。
+ * DocumentMenu 只在 BookDetail（路由 /books/:id）里使用，
+ * BookDetail 自己已经根据 store.docId 渲染右侧 <Edit />，
+ * 如果再 push 到 /doc 会把 BookDetail 整个卸载掉，
+ * 导致左侧文档树消失、用户被"踢"出知识库布局。
+ */
 const openDocument = (doc: DocumentDTO) => {
     documentStore.setDocId(doc.id)
-    router.push({ path: '/doc', query: { id: String(doc.id) } })
 }
 
-const handleItemClick = (doc: DocumentDTO, index: number) => {
+const handleItemClick = (doc: DocumentDTO) => {
     activeId.value = doc.id
-    // 触发响应式
-    menuList.value[index] = { ...doc }
     openDocument(doc)
 }
 

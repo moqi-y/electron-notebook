@@ -111,7 +111,12 @@ export const documentRepo = {
 
   /**
    * 更新文档（保存编辑内容 / 改标题 / 切换收藏 / 移动到别的知识库）
-   * 任何更新都会刷新 updated_at 和 last_edited_at
+   *
+   * ⚠️ 时间戳语义（很重要）：
+   * - last_edited_at 只在「内容或标题真的变了」时刷新。
+   *   它驱动首页"最近浏览记录"的排序，如果收藏/移动这种元数据操作也刷新它，
+   *   用户收藏一篇半年前的文档，它会瞬间跳到列表第一条 —— 那是错的。
+   * - updated_at 任何字段变化都刷新（它是"这一行最后一次被写过"）。
    */
   update(
     id: number,
@@ -122,11 +127,16 @@ export const documentRepo = {
       knowledgeId?: number | null
     }
   ): boolean {
-    const now = new Date().toISOString()
     const updateData: Record<string, unknown> = {
-      updated_at: now,
-      last_edited_at: now,
+      updated_at: new Date().toISOString(),
     }
+
+    // 只有正文/标题变化才算"编辑过"，才动 last_edited_at
+    const contentChanged = data.title !== undefined || data.content !== undefined
+    if (contentChanged) {
+      updateData.last_edited_at = updateData.updated_at
+    }
+
     if (data.title !== undefined) updateData.title = data.title
     if (data.content !== undefined) updateData.content = data.content
     if (data.isStarred !== undefined) updateData.is_starred = data.isStarred ? 1 : 0
@@ -138,11 +148,16 @@ export const documentRepo = {
 
   /**
    * 切换收藏状态（UI 上的星标点击就用这个）
+   *
+   * 用单条 UPDATE 完成"读-改-写"，避免 findById + update 两次往返。
+   * 注意这里刻意不走 update()：收藏是元数据操作，不该刷新 last_edited_at。
    */
   toggleStar(id: number): boolean {
-    const doc = this.findById(id)
-    if (!doc) return false
-    return this.update(id, { isStarred: !doc.isStarred })
+    const now = new Date().toISOString()
+    const result = db
+      .prepare('UPDATE documents SET is_starred = 1 - is_starred, updated_at = ? WHERE id = ?')
+      .run(now, id)
+    return result.changes > 0
   },
 
   /**
