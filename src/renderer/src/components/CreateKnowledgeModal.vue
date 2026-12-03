@@ -195,7 +195,7 @@ const handleSubmit = () => {
 
 /* 当内部 element-plus 输入框聚焦时，容器边框变色 */
 .row-item:focus-within {
-    border-color: #a1e2ff !important;
+    border-color: #b57bff !important;
 }
 
 .icon-placeholder {
@@ -252,7 +252,7 @@ const handleSubmit = () => {
 }
 
 .custom-el-textarea :deep(.el-textarea__inner):focus {
-    border-color: #a1e2ff !important;
+    border-color: #b57bff !important;
 }
 
 .custom-el-textarea :deep(.el-textarea__inner)::placeholder {
@@ -267,7 +267,7 @@ const handleSubmit = () => {
 .submit-btn {
     width: 100%;
     padding: 12px 0;
-    background-color: #a6a1ff;
+    background: linear-gradient(135deg, #b57bff 0%, #70d6ff 100%);
     color: white;
     border: none;
     border-radius: 4px;
@@ -278,7 +278,7 @@ const handleSubmit = () => {
 }
 
 .submit-btn:hover:not(.disabled) {
-    background-color: #a1b3ff;
+    background: linear-gradient(135deg, #c49bff 0%, #8de0ff 100%);
 }
 
 .submit-btn.disabled {

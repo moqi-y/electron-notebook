@@ -8,10 +8,11 @@
             <span v-else-if="savedAt" class="saved">已保存 {{ savedAt }}</span>
         </div>
         <div class="editor-wrapper" :class="{ disabled: !doc }">
-            <Toolbar style="border-bottom: 1px solid #ccc" :editor="editorRef" :defaultConfig="toolbarConfig"
-                mode="simple" />
-            <Editor style="height: 80dvh; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig"
-            mode="default" @onCreated="handleCreated" @onChange="handleChange" />
+            <Toolbar class="editor-toolbar" :editor="editorRef" :defaultConfig="toolbarConfig" mode="simple" />
+            <div class="editor-body">
+                <Editor style="height: 100%; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig"
+                    mode="default" @onCreated="handleCreated" @onChange="handleChange" />
+            </div>
         </div>
     </div>
 </template>
@@ -185,18 +186,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .box {
-    flex: 1;
-    padding: 20px;
-    height: 100vh;
-    box-sizing: border-box;
-    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 16px 24px 12px;
+    overflow: hidden;
+    background: var(--bg-card);
 }
 
 .header {
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
 }
 
 .title-input {
@@ -225,9 +228,29 @@ onBeforeUnmount(() => {
 }
 
 .editor-wrapper {
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 10px;
     background: #fff;
+    overflow: hidden;
+}
+
+.editor-toolbar {
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+}
+
+.editor-body {
+    flex: 1;
+    min-height: 0;
+    height: 0;
+}
+
+.editor-body :deep(.w-e-text-container) {
+    caret-color: #b57bff;
 }
 
 .editor-wrapper.disabled {

@@ -10,6 +10,7 @@
  *   一半 crud.ts，看场景：复杂查询直接 prepare，简单 CRUD 走 crud.ts。
  */
 
+import db from '../config'
 import crud from '../crud'
 import type { Knowledge, KnowledgeDTO } from '../types'
 
@@ -49,7 +50,9 @@ export const knowledgeRepo = {
    * 获取所有知识库
    */
   list(): KnowledgeDTO[] {
-    const rows = crud.find('knowledges') as Knowledge[]
+    const rows = db
+      .prepare('SELECT * FROM knowledges ORDER BY updated_at DESC')
+      .all() as Knowledge[]
     return rows.map(toDTO)
   },
 

@@ -1,18 +1,20 @@
 <template>
-    <div class="notes">
-        <div class="header">
+    <div class="nb-page">
+        <div class="nb-header">
             <h2>小记</h2>
             <el-button type="primary" :icon="Plus" @click="createNote">新建小记</el-button>
         </div>
-        <el-input v-model="search" placeholder="搜索小记标题" clearable class="search" />
-        <div v-if="loading" class="empty">加载中...</div>
-        <div v-else-if="!filtered.length" class="empty">还没有小记</div>
-        <div v-else class="list">
-            <div v-for="doc in filtered" :key="doc.id" class="item" @click="openDoc(doc)">
+        <el-input v-model="search" placeholder="搜索小记标题" clearable class="nb-search" />
+        <div v-if="loading" class="nb-empty">加载中...</div>
+        <div v-else-if="!filtered.length" class="nb-empty">
+            {{ search.trim() ? '没有匹配的小记' : '还没有小记，写一条只属于自己的记录' }}
+        </div>
+        <div v-else class="nb-list">
+            <div v-for="doc in filtered" :key="doc.id" class="nb-row" @click="openDoc(doc)">
                 <FcDocument size="20" />
-                <div class="info">
-                    <div class="title">{{ doc.title || '未命名小记' }}</div>
-                    <div class="meta">{{ formatTime(doc.lastEditedAt) }}</div>
+                <div class="nb-row-main">
+                    <div class="nb-row-title">{{ doc.title || '未命名小记' }}</div>
+                    <div class="nb-row-meta">{{ formatRelative(doc.lastEditedAt) }}</div>
                 </div>
                 <div class="actions" @click.stop>
                     <el-button text :icon="doc.isStarred ? StarFilled : Star" @click="toggleStar(doc)">
@@ -32,6 +34,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Star, StarFilled } from '@element-plus/icons-vue'
 import { FcDocument } from 'vue-icons-plus/fc'
 import { api } from '../utils/ipc'
+import { formatRelative } from '../utils/time'
 import { useDocumentStore } from '@store/index'
 import type { DocumentDTO } from '../utils/types'
 
@@ -80,6 +83,8 @@ const removeDoc = async (doc: DocumentDTO) => {
     try {
         await ElMessageBox.confirm(`确定删除「${doc.title || '未命名小记'}」吗？`, '提示', {
             type: 'warning',
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
         })
     } catch {
         return
@@ -93,81 +98,13 @@ const removeDoc = async (doc: DocumentDTO) => {
     }
 }
 
-const formatTime = (iso: string) => {
-    const d = new Date(iso)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 onMounted(loadNotes)
 </script>
 
 <style scoped>
-.notes {
-    flex: 1;
-    padding: 30px 40px;
-    height: 100vh;
-    box-sizing: border-box;
-    overflow: auto;
-}
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 500;
-}
-
-.search {
-    margin-bottom: 20px;
-    max-width: 400px;
-}
-
-.empty {
-    padding: 40px 0;
-    text-align: center;
-    color: #999;
-    font-size: 14px;
-}
-
-.item {
-    display: flex;
-    align-items: center;
-    padding: 14px 16px;
-    border-bottom: 1px solid #f0f0f0;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.item:hover {
-    background: #fafafa;
-}
-
-.info {
-    flex: 1;
-    margin-left: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.title {
-    font-size: 15px;
-    color: #333;
-}
-
-.meta {
-    font-size: 12px;
-    color: #999;
-}
-
 .actions {
     display: flex;
-    gap: 8px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 </style>

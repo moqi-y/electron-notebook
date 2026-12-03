@@ -2,7 +2,7 @@
     <div class="menu-container">
         <div class="title">
             <span>{{ knowledge?.name || '知识库' }}</span>
-            <BsFillPlusSquareFill color="#bea1ff" @click="handleCreateDoc"/>
+            <BsFillPlusSquareFill color="#B57BFF" @click="handleCreateDoc"/>
         </div>
         <el-divider />
         <div v-if="loading" class="empty">加载中...</div>
@@ -12,7 +12,7 @@
             <FcDocument size="14" style="margin-right: 6px" />
             <span class="item-title">{{ item.title || '未命名文档' }}</span>
             <!-- 删除文档,阻止冒泡 -->
-            <el-icon color="rgb(245, 108, 108)" @click.stop="deleteDoc(item)">
+            <el-icon class="delete" color="#e06a5c" @click.stop="deleteDoc(item)">
                 <DeleteFilled />
             </el-icon>
         </div>
@@ -128,9 +128,17 @@ const deleteDoc = async (doc: DocumentDTO) => {
         const res = await api.deleteDocument(doc.id)
         if (res.ok) {
             ElMessage.success('文档已删除')
+            const index = menuList.value.findIndex((item) => item.id === doc.id)
             menuList.value = menuList.value.filter((item) => item.id !== doc.id)
             if (activeId.value === doc.id) {
-                activeId.value = null
+                const next = menuList.value[index] ?? menuList.value[index - 1]
+                if (next) {
+                    activeId.value = next.id
+                    openDocument(next)
+                } else {
+                    activeId.value = null
+                    documentStore.setDocId('')
+                }
             }
         } else {
             ElMessage.error(res.message)
@@ -153,10 +161,10 @@ watch(
 
 <style scoped>
 .menu-container {
-    width: 260px;
-    height: 100vh;
-    background-color: #ffffff;
-    border-right: 1px solid #f0f0f0;
+    width: 240px;
+    height: 100%;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--line);
     padding-bottom: 20px;
     overflow-y: auto;
 }
@@ -171,7 +179,7 @@ watch(
     cursor: pointer;
     font-size: 18px;
     font-weight: 400;
-    color: #333333;
+    color: var(--text);
     transition: all 0.2s ease;
 }
 
@@ -183,7 +191,7 @@ watch(
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
-    color: #333333;
+    color: var(--text);
     transition: all 0.2s ease;
 }
 
@@ -194,19 +202,28 @@ watch(
     white-space: nowrap;
 }
 
+.menu-item .delete {
+    opacity: 0;
+    margin-left: 6px;
+}
+
+.menu-item:hover .delete {
+    opacity: 1;
+}
+
 .menu-item:hover {
-    background-color: #f5f5f5;
+    background-color: var(--bg-hover);
 }
 
 .menu-item.active {
-    background-color: #f2f2f2;
+    background: linear-gradient(90deg, rgba(181, 123, 255, 0.16), rgba(112, 214, 255, 0.12));
     font-weight: 600;
-    color: #000000;
+    color: var(--accent);
 }
 
 .empty {
     padding: 20px 16px;
-    color: #999;
+    color: var(--text-muted);
     font-size: 13px;
     text-align: center;
 }

@@ -1,10 +1,42 @@
 import db from "./config"
 
+/**
+ * 表名 / 列名白名单。
+ * SQL 标识符不能用占位符，只能拼接，所以先拦住非本库字段，避免把调用方传入的 key 拼进语句。
+ */
+const COLUMN_WHITELIST: Record<string, ReadonlySet<string>> = {
+    knowledges: new Set(['id', 'name', 'description', 'created_at', 'updated_at']),
+    documents: new Set([
+        'id',
+        'knowledge_id',
+        'title',
+        'content',
+        'is_starred',
+        'created_at',
+        'updated_at',
+        'last_edited_at',
+    ]),
+}
+
+function allowedColumns(table: string): ReadonlySet<string> {
+    const columns = COLUMN_WHITELIST[table]
+    if (!columns) throw new Error(`不允许访问的表: ${table}`)
+    return columns
+}
+
+function assertColumns(table: string, keys: string[]): void {
+    const columns = allowedColumns(table)
+    for (const key of keys) {
+        if (!columns.has(key)) throw new Error(`不允许的字段: ${table}.${key}`)
+    }
+}
+
 // 封装增删改查
 export default {
     // 查询多条
     find: (table, where = {}) => {
         const keys = Object.keys(where)
+        assertColumns(table, keys)
         if (keys.length === 0) {
             const sql = `SELECT * FROM ${table}`
             const stmt = db.prepare(sql)
@@ -20,6 +52,7 @@ export default {
     // 查询单条
     findOne: (table, where = {}) => {
         const keys = Object.keys(where)
+        assertColumns(table, keys)
         if (keys.length === 0) {
             const sql = `SELECT * FROM ${table} LIMIT 1`
             const stmt = db.prepare(sql)
@@ -35,6 +68,7 @@ export default {
     // 添加（返回插入的ID）
     add: (table, data) => {
         const keys = Object.keys(data)
+        assertColumns(table, keys)
         const placeholders = keys.map(() => '?').join(', ')
         const sql = `INSERT INTO ${table} (${keys.join(', ')}) VALUES (${placeholders})`
         const stmt = db.prepare(sql)
@@ -47,6 +81,7 @@ export default {
         if (dataArray.length === 0) return { changes: 0 }
 
         const keys = Object.keys(dataArray[0])
+        assertColumns(table, keys)
         const placeholders = keys.map(() => '?').join(', ')
         const sql = `INSERT INTO ${table} (${keys.join(', ')}) VALUES (${placeholders})`
         const stmt = db.prepare(sql)
@@ -69,6 +104,7 @@ export default {
         if (dataKeys.length === 0 || whereKeys.length === 0) {
             throw new Error('Data and where conditions are required')
         }
+        assertColumns(table, [...dataKeys, ...whereKeys])
 
         const setClause = dataKeys.map(key => `${key} = ?`).join(', ')
         const whereClause = whereKeys.map(key => `${key} = ?`).join(' AND ')
@@ -84,6 +120,7 @@ export default {
         if (keys.length === 0) {
             throw new Error('Where conditions are required for delete')
         }
+        assertColumns(table, keys)
 
         const conditions = keys.map(key => `${key} = ?`).join(' AND ')
         const sql = `DELETE FROM ${table} WHERE ${conditions}`
@@ -98,6 +135,7 @@ export default {
         if (keys.length === 0) {
             throw new Error('Where conditions are required for like search')
         }
+        assertColumns(table, keys)
 
         // ✅ 自动添加 % 通配符
         const conditions = keys.map(key => `${key} LIKE ?`).join(' AND ')
@@ -112,6 +150,7 @@ export default {
     page: (table, where = {}, page = 1, pageSize = 10) => {
         const offset = (page - 1) * pageSize
         const keys = Object.keys(where)
+        assertColumns(table, keys)
 
         let sql = `SELECT * FROM ${table}`
         const values: any[] = []

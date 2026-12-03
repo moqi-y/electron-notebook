@@ -1,40 +1,55 @@
 <template>
-    <el-col :span="4" class="navbar">
-        <h5 class="mb-2">
-            <img src="@assets/icon.png" alt="">
-            小鹿记
-        </h5>
-        <el-menu active-text-color="#FF8C00" background-color="#eee" class="el-menu-vertical-demo"
-            :default-active="activeIndex" text-color="#262626" @open="handleOpen" @close="handleClose">
-            <template v-for="(item, index) in menuList" :key="String(index)">
-                <el-sub-menu v-if="item.children && item.children.length > 0" :index="String(index)">
+    <aside class="sidebar">
+        <div class="brand">
+            <img src="@assets/icon.png" alt="" />
+            <div>
+                <div class="brand-name">小鹿记</div>
+                <div class="brand-sub">本地笔记</div>
+            </div>
+        </div>
+        <el-menu
+            :key="menuKey"
+            class="side-menu"
+            :default-active="activeIndex"
+            :default-openeds="openedMenus"
+            background-color="transparent"
+            :text-color="'#2C3E50'"
+            active-text-color="#B57BFF"
+        >
+            <template v-for="(item, index) in menuList" :key="item.path">
+                <el-sub-menu v-if="item.children" :index="String(index)">
                     <template #title>
-                        <el-icon size="19">
+                        <el-icon size="18" @click="handleMenuItemClick(item)">
                             <component :is="item.icon" />
                         </el-icon>
-                        <span>{{ item.name }}</span>
+                        <span @click="handleMenuItemClick(item)">{{ item.name }}</span>
                     </template>
-                    <el-menu-item v-for="(subItem, subIndex) in item.children" :key="String(subIndex)"
-                        :index="`${index}-${subIndex}`" @click="handleMenuItemClick(subItem, 'books')">
-                        <span>{{ subItem.name }}</span>
+                    <el-menu-item
+                        v-for="(subItem, subIndex) in item.children"
+                        :key="subItem.id ?? subItem.path"
+                        :index="`${index}-${subIndex}`"
+                        @click="handleMenuItemClick(subItem)"
+                    >
+                        <span class="sub-name">{{ subItem.name }}</span>
                     </el-menu-item>
+                    <div v-if="!item.children.length" class="sub-empty">还没有知识库</div>
                 </el-sub-menu>
 
-                <el-menu-item v-else :index="String(index)" @click="handleMenuItemClick(item, null)">
-                    <el-icon size="19">
+                <el-menu-item v-else :index="String(index)" @click="handleMenuItemClick(item)">
+                    <el-icon size="18">
                         <component :is="item.icon" />
                     </el-icon>
                     <span>{{ item.name }}</span>
                 </el-menu-item>
             </template>
         </el-menu>
-    </el-col>
+    </aside>
 </template>
 
 <script lang="ts" setup>
 import { useTitle } from '@vueuse/core'
-import { ref, watch, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { Document } from '@element-plus/icons-vue'
 import { EpStar, EpNotebook } from 'vue-icons-plus/ep'
 import { GrPin } from 'vue-icons-plus/gr'
@@ -42,14 +57,10 @@ import { GrPin } from 'vue-icons-plus/gr'
 import { useNavbarStore, type NavbarMenuItem } from '@store/index'
 import { api } from '../utils/ipc'
 
-const emit = defineEmits(['handleClickBook'])
-
 const navbarStore = useNavbarStore()
-
 const winTitle = useTitle()
-winTitle.value = '工作台'
 const router = useRouter()
-const activeIndex = ref('0')
+const route = useRoute()
 
 const menuList = ref<NavbarMenuItem[]>([
     { name: '笔记', icon: Document, path: '/' },
@@ -58,25 +69,50 @@ const menuList = ref<NavbarMenuItem[]>([
     { name: '知识库', icon: EpNotebook, path: '/books', children: [] },
 ])
 
-// 同步 store 里的知识库列表到菜单的"知识库"子项
 watch(
     () => navbarStore.knowledgeList,
     (newList) => {
-        if (menuList.value[3]) {
-            menuList.value[3].children = newList
-        }
+        if (menuList.value[3]) menuList.value[3].children = newList
     },
-    { immediate: true, deep: true }
+    { immediate: true }
 )
 
-const handleMenuItemClick = (item: NavbarMenuItem, type: string | null) => {
-    winTitle.value = item.name === '笔记' ? '工作台' : item.name
-    emit('handleClickBook', [item, type])
+const activeIndex = computed(() => {
+    const path = route.path
+    if (path === '/' || path.startsWith('/doc')) return '0'
+    if (path.startsWith('/notes')) return '1'
+    if (path.startsWith('/stars')) return '2'
+    if (path.startsWith('/books/')) {
+        const id = Number(route.params.id)
+        const children = menuList.value[3]?.children ?? []
+        const subIndex = children.findIndex((item) => item.id === id)
+        return subIndex >= 0 ? `3-${subIndex}` : '3'
+    }
+    if (path.startsWith('/books')) return '3'
+    return '0'
+})
+
+const openedMenus = computed(() => (route.path.startsWith('/books') ? ['3'] : []))
+const menuKey = computed(
+    () => `${activeIndex.value}:${menuList.value[3]?.children?.length ?? 0}`
+)
+
+watch(
+    () => route.path,
+    (path) => {
+        if (path === '/' || path.startsWith('/doc')) winTitle.value = '工作台'
+        else if (path.startsWith('/notes')) winTitle.value = '小记'
+        else if (path.startsWith('/stars')) winTitle.value = '收藏'
+        else if (path === '/books') winTitle.value = '知识库'
+    },
+    { immediate: true }
+)
+
+const handleMenuItemClick = (item: NavbarMenuItem) => {
+    if (item.name && !item.path.startsWith('/books/')) winTitle.value = item.name === '笔记' ? '工作台' : item.name
+    else winTitle.value = item.name
     if (item.path) router.push(item.path)
 }
-
-const handleOpen = (key: string) => console.log('展开:', key)
-const handleClose = (key: string) => console.log('关闭:', key)
 
 const loadKnowledgeList = async () => {
     const res = await api.getKnowledgeList()
@@ -85,73 +121,96 @@ const loadKnowledgeList = async () => {
             res.data.map((k) => ({
                 id: k.id,
                 name: k.name,
-                path: `/books/${k.id}`, // 直接跳到知识库详情
+                path: `/books/${k.id}`,
             }))
         )
-    } else {
-        console.error('加载知识库失败:', res.message)
     }
 }
 
-onMounted(() => {
-    loadKnowledgeList()
-})
+onMounted(loadKnowledgeList)
 </script>
 
 <style scoped>
-.navbar {
-    height: auto;
-    overflow: hidden;
-    background-color: #eee;
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--line);
     user-select: none;
 }
 
-.mb-2 {
-    margin: 0;
-    padding: 20px 0 20px 20px;
-    font-size: 22px;
-    width: 100%;
+.brand {
     display: flex;
-    justify-content: flex-start;
     align-items: center;
+    gap: 10px;
+    padding: 20px 18px 12px;
 }
 
-.mb-2 img {
-    width: 40px;
-    height: 40px;
-    margin-right: 10px;
+.brand img {
+    width: 36px;
+    height: 36px;
+}
+
+.brand-name {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.side-menu {
+    flex: 1;
+    overflow: auto;
+    border-right: none;
+    padding: 4px 8px 16px;
+}
+
+.sub-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sub-empty {
+    padding: 4px 20px 10px 48px;
+    font-size: 12px;
+    color: var(--text-muted);
 }
 
 :deep(.el-menu) {
     border-right: none;
+    background: transparent;
 }
 
-:deep(.el-menu-item) {
-    height: 50px;
-    line-height: 50px;
+:deep(.el-menu-item),
+:deep(.el-sub-menu__title) {
+    height: 42px;
+    line-height: 42px;
+    margin: 2px 0;
+    border-radius: 8px;
 }
 
-:deep(.el-menu-item:hover) {
-    background-color: #d4d6d5 !important;
+:deep(.el-menu-item:hover),
+:deep(.el-sub-menu__title:hover) {
+    background: var(--bg-hover) !important;
 }
 
 :deep(.el-menu-item.is-active) {
-    background-color: #f5e6d3 !important;
-    border-right: 3px solid #FF8C00;
+    background: linear-gradient(90deg, rgba(181, 123, 255, 0.16), rgba(112, 214, 255, 0.12)) !important;
+    font-weight: 600;
 }
 
 :deep(.el-sub-menu .el-menu-item) {
-    padding-left: 50px !important;
-    height: 44px;
-    line-height: 44px;
-    font-size: 14px;
-}
-
-:deep(.el-sub-menu .el-menu-item:hover) {
-    background-color: #d4d6d5 !important;
-}
-
-:deep(.el-sub-menu__title:hover) {
-    background-color: #d4d6d5 !important;
+    height: 38px;
+    line-height: 38px;
+    padding-left: 46px !important;
+    font-size: 13px;
 }
 </style>

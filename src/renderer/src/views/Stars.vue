@@ -1,16 +1,17 @@
 <template>
-    <div class="stars">
-        <h2>收藏</h2>
-        <div v-if="loading" class="empty">加载中...</div>
-        <div v-else-if="!docs.length" class="empty">还没有收藏内容</div>
-        <div v-else class="list">
-            <div v-for="doc in docs" :key="doc.id" class="item" @click="openDoc(doc)">
+    <div class="nb-page">
+        <div class="nb-header">
+            <h2>收藏</h2>
+        </div>
+        <div v-if="loading" class="nb-empty">加载中...</div>
+        <div v-else-if="!docs.length" class="nb-empty">还没有收藏，在文档里点一下星标就会出现在这里</div>
+        <div v-else class="nb-list">
+            <div v-for="doc in docs" :key="doc.id" class="nb-row" @click="openDoc(doc)">
                 <FcDocument size="20" />
-                <div class="info">
-                    <div class="title">{{ doc.title || '未命名文档' }}</div>
-                    <div class="meta">
-                        {{ doc.knowledgeId == null ? '小记' : '知识库' }} ·
-                        {{ formatTime(doc.lastEditedAt) }}
+                <div class="nb-row-main">
+                    <div class="nb-row-title">{{ doc.title || '未命名文档' }}</div>
+                    <div class="nb-row-meta">
+                        {{ doc.knowledgeId == null ? '小记' : '知识库' }} · {{ formatRelative(doc.lastEditedAt) }}
                     </div>
                 </div>
                 <div class="actions" @click.stop>
@@ -28,6 +29,7 @@ import { ElMessage } from 'element-plus'
 import { StarFilled } from '@element-plus/icons-vue'
 import { FcDocument } from 'vue-icons-plus/fc'
 import { api } from '../utils/ipc'
+import { formatRelative } from '../utils/time'
 import { useDocumentStore } from '@store/index'
 import type { DocumentDTO } from '../utils/types'
 
@@ -46,7 +48,11 @@ const loadStars = async () => {
 
 const openDoc = (doc: DocumentDTO) => {
     documentStore.setDocId(doc.id)
-    router.push({ path: '/doc', query: { id: String(doc.id) } })
+    if (doc.knowledgeId == null) {
+        router.push({ path: '/doc', query: { id: String(doc.id) } })
+    } else {
+        router.push(`/books/${doc.knowledgeId}`)
+    }
 }
 
 const unstar = async (doc: DocumentDTO) => {
@@ -58,69 +64,11 @@ const unstar = async (doc: DocumentDTO) => {
     }
 }
 
-const formatTime = (iso: string) => {
-    const d = new Date(iso)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 onMounted(loadStars)
 </script>
 
 <style scoped>
-.stars {
-    flex: 1;
-    padding: 30px 40px;
-    height: 100vh;
-    box-sizing: border-box;
-    overflow: auto;
-}
-
-h2 {
-    margin: 0 0 20px;
-    font-size: 22px;
-    font-weight: 500;
-}
-
-.empty {
-    padding: 40px 0;
-    text-align: center;
-    color: #999;
-    font-size: 14px;
-}
-
-.item {
-    display: flex;
-    align-items: center;
-    padding: 14px 16px;
-    border-bottom: 1px solid #f0f0f0;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.item:hover {
-    background: #fafafa;
-}
-
-.info {
-    flex: 1;
-    margin-left: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.title {
-    font-size: 15px;
-    color: #333;
-}
-
-.meta {
-    font-size: 12px;
-    color: #999;
-}
-
 .actions {
-    display: flex;
-    gap: 8px;
+    flex-shrink: 0;
 }
 </style>

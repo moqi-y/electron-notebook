@@ -60,4 +60,12 @@ export const SCHEMAS: string[] = [
   // DESC 索引让 ORDER BY ... DESC 也能用上索引
   `CREATE INDEX IF NOT EXISTS idx_documents_last_edited_at
      ON documents(last_edited_at DESC)`,
+
+  // 小记列表：knowledge_id IS NULL + 按编辑时间倒序
+  `CREATE INDEX IF NOT EXISTS idx_documents_notes_edited
+     ON documents(last_edited_at DESC) WHERE knowledge_id IS NULL`,
+
+  // 收藏列表：只覆盖已收藏的行
+  `CREATE INDEX IF NOT EXISTS idx_documents_starred_edited
+     ON documents(last_edited_at DESC) WHERE is_starred = 1`,
 ]

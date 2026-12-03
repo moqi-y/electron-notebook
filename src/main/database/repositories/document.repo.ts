@@ -27,6 +27,20 @@ function toDTO(row: DocumentRow): DocumentDTO {
   }
 }
 
+/** 列表只取元数据，正文留给 getDocument，避免首页/侧栏把整篇 HTML 读进内存 */
+const META_COLUMNS =
+  'id, knowledge_id, title, is_starred, created_at, updated_at, last_edited_at'
+
+type DocumentMetaRow = Omit<DocumentRow, 'content'>
+
+function toMetaDTO(row: DocumentMetaRow): DocumentDTO {
+  return toDTO({ ...row, content: '' })
+}
+
+function escapeLike(keyword: string): string {
+  return keyword.replace(/[\\%_]/g, (ch) => `\\${ch}`)
+}
+
 // 查询过滤条件
 export interface DocumentFilter {
   knowledgeId?: number | null // null = 只查"小记"；undefined = 不限
@@ -90,15 +104,15 @@ export const documentRepo = {
     }
 
     if (filter.keyword) {
-      conditions.push('title LIKE ?')
-      values.push(`%${filter.keyword}%`)
+      conditions.push(`title LIKE ? ESCAPE '\\'`)
+      values.push(`%${escapeLike(filter.keyword)}%`)
     }
 
     const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : ''
-    const sql = `SELECT * FROM documents${where} ORDER BY last_edited_at DESC`
+    const sql = `SELECT ${META_COLUMNS} FROM documents${where} ORDER BY last_edited_at DESC`
 
-    const rows = db.prepare(sql).all(...values) as DocumentRow[]
-    return rows.map(toDTO)
+    const rows = db.prepare(sql).all(...values) as DocumentMetaRow[]
+    return rows.map(toMetaDTO)
   },
 
   /**
@@ -173,8 +187,10 @@ export const documentRepo = {
    */
   recentlyEdited(limit = 10): DocumentDTO[] {
     const rows = db
-      .prepare('SELECT * FROM documents ORDER BY last_edited_at DESC LIMIT ?')
-      .all(limit) as DocumentRow[]
-    return rows.map(toDTO)
+      .prepare(
+        `SELECT ${META_COLUMNS} FROM documents ORDER BY last_edited_at DESC LIMIT ?`
+      )
+      .all(limit) as DocumentMetaRow[]
+    return rows.map(toMetaDTO)
   },
 }

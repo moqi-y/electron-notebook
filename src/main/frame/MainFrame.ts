@@ -18,7 +18,11 @@ export default class MainFrame {
         this.#frame = new BrowserWindow({
             width: this.#width,
             height: this.#height,
+            minWidth: 960,
+            minHeight: 640,
             show: false,
+            title: '小鹿记',
+            backgroundColor: '#f8f9fc',
             icon: icon,
             autoHideMenuBar: true,
             ...(process.platform === 'linux' ? { icon } : {}),

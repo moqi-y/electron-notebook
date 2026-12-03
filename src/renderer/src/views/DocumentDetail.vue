@@ -32,18 +32,17 @@ watch(() => documentStore.docId, syncId)
 
 <style scoped>
 .doc-detail {
-    flex: 1;
-    height: 100vh;
+    height: 100%;
     overflow: hidden;
+    background: var(--bg-card);
 }
 
 .empty {
-    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #999;
+    color: var(--text-muted);
     font-size: 14px;
-    height: 100vh;
+    height: 100%;
 }
 </style>

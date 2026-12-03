@@ -54,11 +54,11 @@ watch(knowledgeId, loadKnowledge)
 
 <style scoped>
 .book-detail {
-    flex: 1;
     display: flex;
     flex-direction: row;
-    height: 100vh;
+    height: 100%;
     overflow: hidden;
+    background: var(--bg-card);
 }
 
 .main {
@@ -67,11 +67,13 @@ watch(knowledgeId, loadKnowledge)
 }
 
 .empty {
-    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
+    height: 100%;
+    background:
+        radial-gradient(circle at 50% 40%, rgba(181, 123, 255, 0.12), transparent 46%),
+        var(--bg-app);
 }
 
 .empty-content {

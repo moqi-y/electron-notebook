@@ -1,0 +1,24 @@
+/* 放在 element-plus 样式之后，把主色换成图标上的紫蓝 */
+:root {
+    --el-color-primary: #b57bff;
+    --el-color-primary-light-3: #c79eff;
+    --el-color-primary-light-5: #dabfff;
+    --el-color-primary-light-7: #ecdbff;
+    --el-color-primary-light-8: #f4e7ff;
+    --el-color-primary-light-9: #faf3ff;
+    --el-color-primary-dark-2: #9162cc;
+    --el-border-radius-base: 8px;
+}
+
+.el-button--primary:not(.is-text):not(.is-link) {
+    background: var(--brand-gradient);
+    border: none;
+    color: #fff;
+}
+
+.el-button--primary:not(.is-text):not(.is-link):hover,
+.el-button--primary:not(.is-text):not(.is-link):focus {
+    background: linear-gradient(135deg, #c49bff 0%, #8de0ff 100%);
+    border: none;
+    color: #fff;
+}

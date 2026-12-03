@@ -1,25 +1,161 @@
-/* @import './base.css'; */
-
-/* 引入字体文件 */
 @font-face {
     font-family: 'pingfang';
     src: url('@assets/苹方字体-subset.woff2') format('woff2');
+    font-display: swap;
 }
 
-/* 引入图标字体文件 */
-/* @font-face {
-  font-family: 'iconfont';
-  src: url('./fonts/iconfont.woff2') format('woff2'),
-       url('./fonts/iconfont.woff') format('woff');
-  font-weight: normal;
-  font-style: normal;
-} */
-
-*{
-    font-family: 'pingfang';
+:root {
+    --bg-app: #f8f9fc;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-hover: #f3f5fa;
+    --bg-active: #f4efff;
+    --line: #eaecef;
+    --text: #2c3e50;
+    --text-secondary: #5c6b7f;
+    --text-muted: #8a94a6;
+    --accent: #b57bff;
+    --accent-end: #70d6ff;
+    --accent-soft: rgba(181, 123, 255, 0.14);
+    --brand-gradient: linear-gradient(135deg, #b57bff 0%, #70d6ff 100%);
+    --shadow: 0 8px 24px rgba(44, 62, 80, 0.06);
+    --radius: 12px;
 }
 
-/* 设置为全局字体 */
+html,
+body,
+#app {
+    height: 100%;
+    margin: 0;
+    background: var(--bg-app);
+    color: var(--text);
+}
+
 body {
-    font-family: 'pingfang';
+    font-family: 'pingfang', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d5dae3;
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #c3cad6;
+}
+
+.nb-page {
+    height: 100%;
+    overflow: auto;
+    padding: 28px 36px 40px;
+}
+
+.nb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.nb-header h2,
+.nb-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.nb-search {
+    margin-bottom: 16px;
+    max-width: 360px;
+}
+
+.nb-empty {
+    margin-top: 12px;
+    padding: 48px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+}
+
+.nb-list {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.nb-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.nb-row + .nb-row {
+    border-top: 1px solid var(--line);
+}
+
+.nb-row:hover {
+    background: #f6f8fc;
+}
+
+.nb-row-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.nb-row-title {
+    font-size: 15px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nb-row-meta {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.nb-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+}
+
+.nb-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.nb-card:hover {
+    border-color: #d4c2ff;
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
 }

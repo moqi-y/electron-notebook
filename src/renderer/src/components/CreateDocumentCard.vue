@@ -2,25 +2,25 @@
     <el-popover placement="bottom-start" :width="200" trigger="hover">
         <template #reference>
             <div class="box">
-                <el-icon size="24" color="#a1b3ff">
+                <el-icon size="24" color="#B57BFF">
                     <Document />
                 </el-icon>
                 <div class="title">
                     <div>新建文档</div>
                     <div class="sub-title">创建新文档、小记</div>
                 </div>
-                <el-icon size="16">
+                <el-icon class="arrow" size="16">
                     <ArrowDown />
                 </el-icon>
             </div>
         </template>
         <div class="pop-list">
             <div class="pop-item" @click="handleCreateDocument">
-                <GrDocumentNotes size="14" color="#4ac8ff" />
+                <GrDocumentNotes size="14" color="#B57BFF" />
                 <span>新建文档</span>
             </div>
             <div class="pop-item" @click="handleCreateNote">
-                <GrErase size="14" color="#4ac8ff" />
+                <GrErase size="14" color="#70D6FF" />
                 <span>新建小记</span>
             </div>
         </div>
@@ -117,15 +117,25 @@ onMounted(() => {
 
 <style scoped>
 .box {
-    width: 200px;
-    height: 60px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    width: 240px;
+    height: 72px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-card);
     display: flex;
-    justify-content: space-around;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 16px;
     align-items: center;
     user-select: none;
     cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.box:hover {
+    border-color: #d4c2ff;
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
 }
 
 .title {
@@ -134,14 +144,17 @@ onMounted(() => {
     justify-content: space-around;
     align-items: flex-start;
     font-size: 14px;
-    color: #1f1f1f;
-    margin-left: -10px;
+    color: var(--text);
 }
 
 .sub-title {
     font-size: 12px;
-    color: #0d0d0d;
-    opacity: 0.7;
+    color: var(--text-muted);
+}
+
+.arrow {
+    margin-left: auto;
+    color: var(--text-muted);
 }
 
 .pop-list {

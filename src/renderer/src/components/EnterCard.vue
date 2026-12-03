@@ -1,6 +1,6 @@
 <template>
     <div class="box" @click="createKonwledge">
-        <el-icon size="24" color="#a1b3ff">
+        <el-icon size="24" color="#B57BFF">
             <GrBook />
         </el-icon>
         <div class="title">
@@ -46,15 +46,25 @@ const handleCreate = async (data: { name: string; description?: string }) => {
 
 <style scoped>
 .box {
-    width: 200px;
-    height: 60px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    width: 240px;
+    height: 72px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-card);
     display: flex;
-    justify-content: space-around;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 16px;
     align-items: center;
     user-select: none;
     cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.box:hover {
+    border-color: #d4c2ff;
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
 }
 
 .title {
@@ -63,13 +73,11 @@ const handleCreate = async (data: { name: string; description?: string }) => {
     justify-content: space-around;
     align-items: flex-start;
     font-size: 14px;
-    color: #1f1f1f;
-    margin-left: -10px;
+    color: var(--text);
 }
 
 .sub-title {
     font-size: 12px;
-    color: #0d0d0d;
-    opacity: 0.7;
+    color: var(--text-muted);
 }
 </style>

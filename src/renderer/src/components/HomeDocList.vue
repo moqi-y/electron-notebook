@@ -1,41 +1,22 @@
 <template>
-    <div class="list">
-        <div v-if="loading" class="empty">加载中...</div>
-        <div v-else-if="!docs.length" class="empty">还没有文档，去新建一篇吧 ✏️</div>
-        <div v-else>
-            <div class="list-bg" v-for="doc in docs" :key="doc.id">
-                <div class="list-item" @click="openDoc(doc)">
-                    <div class="list-item-title">
-                        <div class="list-item-icon">
-                            <FcDocument size="24" />
-                        </div>
-                        <span>{{ doc.title || '未命名文档' }}</span>
-                    </div>
-                    <div class="list-item-desc">
-                        <span>{{ formatTime(doc.lastEditedAt) }}</span>
-                    </div>
-                    <div class="list-item-desc">
-                        <span>{{ doc.knowledgeId == null ? '小记' : '知识库' }}</span>
-                    </div>
-                    <div class="list-item-option" @click.stop>
-                        <el-popover placement="bottom-start" trigger="click">
-                            <template #reference>
-                                <EpMoreFilled size="12" />
-                            </template>
-                            <div class="opt-list">
-                                <div @click="toggleStar(doc)">
-                                    <EpStar size="16" :color="doc.isStarred ? '#ff513b' : '#999'" />
-                                    <span>{{ doc.isStarred ? '取消收藏' : '收藏' }}</span>
-                                </div>
-                                <div @click="removeDocRecords(doc)">
-                                    <EpBrush size="16" style="rotate: 180deg" />
-                                    <span>移除记录</span>
-                                </div>
-                            </div>
-                        </el-popover>
-                    </div>
+    <div v-if="loading" class="nb-empty">加载中...</div>
+    <div v-else-if="!docs.length" class="nb-empty">还没有文档，从上方新建一篇开始记录</div>
+    <div v-else class="nb-list">
+        <div v-for="doc in docs" :key="doc.id" class="nb-row" @click="openDoc(doc)">
+            <FcDocument size="22" />
+            <div class="nb-row-main">
+                <div class="nb-row-title">{{ doc.title || '未命名文档' }}</div>
+                <div class="nb-row-meta">
+                    {{ doc.knowledgeId == null ? '小记' : '知识库' }} · {{ formatRelative(doc.lastEditedAt) }}
                 </div>
             </div>
+            <button class="star" :class="{ on: doc.isStarred }" @click.stop="toggleStar(doc)">
+                <el-icon>
+                    <StarFilled v-if="doc.isStarred" />
+                    <Star v-else />
+                </el-icon>
+                <span>{{ doc.isStarred ? '已收藏' : '收藏' }}</span>
+            </button>
         </div>
     </div>
 </template>
@@ -43,10 +24,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
+import { Star, StarFilled } from '@element-plus/icons-vue'
 import { FcDocument } from 'vue-icons-plus/fc'
-import { EpMoreFilled, EpStar, EpBrush } from 'vue-icons-plus/ep'
 import { api } from '../utils/ipc'
+import { formatRelative } from '../utils/time'
 import type { DocumentDTO } from '../utils/types'
 import { useDocumentStore } from '@store/index'
 
@@ -65,138 +47,41 @@ const loadRecent = async () => {
 
 const openDoc = (doc: DocumentDTO) => {
     documentStore.setDocId(doc.id)
-    router.push({ path: '/doc', query: { id: String(doc.id) } })
+    if (doc.knowledgeId == null) {
+        router.push({ path: '/doc', query: { id: String(doc.id) } })
+    } else {
+        router.push(`/books/${doc.knowledgeId}`)
+    }
 }
 
 const toggleStar = async (doc: DocumentDTO) => {
     const res = await api.toggleStar(doc.id)
-    if (res.ok) {
-        doc.isStarred = !doc.isStarred
-    } else {
-        ElMessage.error(res.message)
-    }
-}
-
-const removeDocRecords = (doc: DocumentDTO) => {
-    ElMessageBox.confirm(`确定删除【 ${doc.title || '未命名文档'} 】的浏览记录吗？`, '提示', {
-        type: 'warning',
-        cancelButtonText: '取消',
-        confirmButtonText: '确定'
-    
-    })
-        .then(async () => {
-            docs.value = docs.value.filter((d) => d.id !== doc.id)
-            ElMessage.success('已移除记录')
-        })
-        .catch(() => {
-            // 用户取消
-            ElMessage.info('已取消')
-        })
-}
-
-const formatTime = (iso: string) => {
-    const d = new Date(iso)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    if (res.ok) doc.isStarred = !doc.isStarred
+    else ElMessage.error(res.message)
 }
 
 onMounted(loadRecent)
 </script>
 
 <style scoped>
-.list {
-    width: 100%;
-}
-
-.empty {
-    padding: 40px 0;
-    text-align: center;
-    color: #999;
-    font-size: 14px;
-}
-
-.list-item {
-    width: 100%;
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    box-sizing: border-box;
-    border-bottom: 1px solid #e2e1e1;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.list-bg:hover {
-    background-color: #eee;
-}
-
-.list-item-title {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    opacity: 0.8;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.list-item-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
+.star {
     flex-shrink: 0;
-}
-
-.list-item-desc {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 120px;
-    opacity: 0.5;
-    flex-shrink: 0;
-}
-
-.list-item-option {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    opacity: 0.5;
+    gap: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
     cursor: pointer;
-    visibility: hidden;
-    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
 }
 
-.list-bg:hover .list-item-option {
-    visibility: visible;
-}
-
-.opt-list {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
-    min-height: 60px;
-    cursor: pointer;
-    visibility: visible;
-}
-
-.opt-list>div {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    padding: 6px 8px;
-}
-
-.opt-list>div>span {
-    margin-left: 6px;
-}
-
-.opt-list>div:hover {
-    background-color: #eee;
+.star:hover,
+.star.on {
+    color: var(--accent);
+    background: var(--accent-soft);
 }
 </style>
