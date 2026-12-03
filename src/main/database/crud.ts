@@ -5,7 +5,7 @@ import db from "./config"
  * SQL 标识符不能用占位符，只能拼接，所以先拦住非本库字段，避免把调用方传入的 key 拼进语句。
  */
 const COLUMN_WHITELIST: Record<string, ReadonlySet<string>> = {
-    knowledges: new Set(['id', 'name', 'description', 'created_at', 'updated_at']),
+    knowledges: new Set(['id', 'name', 'description', 'icon', 'created_at', 'updated_at']),
     documents: new Set([
         'id',
         'knowledge_id',

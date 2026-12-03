@@ -57,7 +57,16 @@ function migrateLegacySchema(): void {
     }
   }
 
-  // 2. 删除已废弃的 knowledge_contents 表（旧版本的"内容表"已并入 documents）
+  // 2. 知识库图标：旧库没有 icon 列
+  if (tableExists('knowledges')) {
+    const cols = getColumns('knowledges')
+    if (!cols.includes('icon')) {
+      console.log('[migrate] 升级 knowledges: 增加 icon')
+      db.exec(`ALTER TABLE knowledges ADD COLUMN icon TEXT NOT NULL DEFAULT '📖'`)
+    }
+  }
+
+  // 3. 删除已废弃的 knowledge_contents 表（旧版本的"内容表"已并入 documents）
   if (tableExists('knowledge_contents')) {
     console.log('[migrate] 删除已废弃的 knowledge_contents 表')
     db.exec('DROP TABLE IF EXISTS knowledge_contents')

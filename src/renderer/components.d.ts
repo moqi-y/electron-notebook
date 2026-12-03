@@ -13,6 +13,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     CreateDocumentCard: typeof import('./src/components/CreateDocumentCard.vue')['default']
     CreateKnowledgeModal: typeof import('./src/components/CreateKnowledgeModal.vue')['default']
+    DeleteKnowledgeDialog: typeof import('./src/components/DeleteKnowledgeDialog.vue')['default']
     DocumentMenu: typeof import('./src/components/DocumentMenu.vue')['default']
     Edit: typeof import('./src/components/Edit.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']

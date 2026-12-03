@@ -1,8 +1,14 @@
 <template>
     <div class="menu-container">
         <div class="title">
-            <span>{{ knowledge?.name || '知识库' }}</span>
-            <BsFillPlusSquareFill class="add-doc" @click="handleCreateDoc"/>
+            <span class="title-name">
+                <span class="kb-emoji">{{ knowledge?.icon || '📖' }}</span>
+                <span>{{ knowledge?.name || '知识库' }}</span>
+            </span>
+            <span class="title-actions">
+                <button type="button" class="delete-kb" title="删除知识库" @click="askDelete">删除</button>
+                <BsFillPlusSquareFill class="add-doc" @click="handleCreateDoc"/>
+            </span>
         </div>
         <el-divider />
         <div v-if="loading" class="empty">加载中...</div>
@@ -17,23 +23,32 @@
             </el-icon>
         </div>
     </div>
+    <DeleteKnowledgeDialog
+        v-model:visible="showDelete"
+        :name="knowledge?.name || ''"
+        @confirm="confirmDelete"
+    />
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { DeleteFilled } from '@element-plus/icons-vue'
 import { BsFillPlusSquareFill } from 'vue-icons-plus/bs'
 import { FcDocument } from 'vue-icons-plus/fc'
 
-import { useDocumentStore } from '@store/index'
+import { useDocumentStore, useNavbarStore } from '@store/index'
+import DeleteKnowledgeDialog from '@components/DeleteKnowledgeDialog.vue'
 import { api } from '../utils/ipc'
 import type { DocumentDTO, KnowledgeDTO } from '../utils/types'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 // 路由：/books/:id  时取 id
 const route = useRoute()
+const router = useRouter()
 const documentStore = useDocumentStore()
+const navbarStore = useNavbarStore()
+const showDelete = ref(false)
 
 const knowledgeId = computed<number | null>(() => {
     const id = route.params.id
@@ -97,6 +112,25 @@ const openDocument = (doc: DocumentDTO) => {
 const handleItemClick = (doc: DocumentDTO) => {
     activeId.value = doc.id
     openDocument(doc)
+}
+
+const askDelete = () => {
+    if (!knowledge.value) return
+    showDelete.value = true
+}
+
+const confirmDelete = async () => {
+    if (knowledgeId.value == null || !knowledge.value) return
+    const id = knowledgeId.value
+    const res = await api.deleteKnowledge(id)
+    if (!res.ok) {
+        ElMessage.error(res.message)
+        return
+    }
+    navbarStore.removeKnowledge(id)
+    documentStore.setDocId('')
+    ElMessage.success('知识库已删除')
+    router.push('/books')
 }
 
 const handleCreateDoc = async () => {
@@ -167,6 +201,39 @@ watch(
     border-right: 1px solid var(--line);
     padding-bottom: 20px;
     overflow-y: auto;
+}
+
+.title-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.kb-emoji {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.title-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.delete-kb {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+
+.delete-kb:hover {
+    color: #d4564e;
 }
 
 .title {

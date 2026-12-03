@@ -15,14 +15,27 @@
                 <div class="form-section">
                     <div class="section-label">基本信息</div>
 
-                    <div class="form-item row-item">
-                        <div class="icon-placeholder">
-                            <span class="book-icon">
-                                <GrBook />
-                            </span>
+                    <div class="name-field">
+                        <div class="form-item row-item">
+                            <button type="button" class="icon-placeholder" title="选择图标" @click="showEmojis = !showEmojis">
+                                <span class="book-icon">{{ formData.icon }}</span>
+                            </button>
+                            <el-input class="custom-el-input" v-model="formData.name" placeholder="知识库名称"
+                                :input-style="{ border: 'none', boxShadow: 'none', paddingLeft: '0' }" />
                         </div>
-                        <el-input class="custom-el-input" v-model="formData.name" placeholder="知识库名称"
-                            :input-style="{ border: 'none', boxShadow: 'none', paddingLeft: '0' }" />
+                        <div v-if="showEmojis" class="emoji-panel">
+                            <button
+                                v-for="item in KNOWLEDGE_EMOJIS"
+                                :key="item.emoji"
+                                type="button"
+                                class="emoji-item"
+                                :class="{ selected: formData.icon === item.emoji }"
+                                :title="item.label"
+                                @click="pickEmoji(item.emoji)"
+                            >
+                                {{ item.emoji }}
+                            </button>
+                        </div>
                     </div>
 
                     <div class="form-item">
@@ -44,8 +57,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { GrBook } from 'vue-icons-plus/gr'
+import { ref, computed, watch } from 'vue'
+import { DEFAULT_KNOWLEDGE_ICON, KNOWLEDGE_EMOJIS } from '../utils/knowledge-emojis'
 
 // 定义 Props
 interface Props {
@@ -66,13 +79,31 @@ const emit = defineEmits<{
 interface FormData {
     name: string
     description: string
+    icon: string
 }
+
+const showEmojis = ref(false)
 
 // 表单状态
 const formData = ref<FormData>({
     name: '',
     description: '',
+    icon: DEFAULT_KNOWLEDGE_ICON,
 })
+
+watch(
+    () => props.visible,
+    (open) => {
+        if (!open) return
+        formData.value = { name: '', description: '', icon: DEFAULT_KNOWLEDGE_ICON }
+        showEmojis.value = false
+    }
+)
+
+const pickEmoji = (emoji: string) => {
+    formData.value.icon = emoji
+    showEmojis.value = false
+}
 
 // 表单验证：知识库名称不能为空
 const isFormValid = computed(() => {
@@ -198,19 +229,59 @@ const handleSubmit = () => {
     border-color: var(--accent) !important;
 }
 
+.name-field {
+    position: relative;
+}
+
 .icon-placeholder {
     width: 40px;
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: #f5f7fa;
-    border-right: 1px solid #e0e0e0;
+    background-color: var(--bg-hover);
+    border: none;
+    border-right: 1px solid var(--line);
+    cursor: pointer;
+    padding: 0;
+}
+
+.icon-placeholder:hover {
+    background: var(--accent-soft);
 }
 
 .book-icon {
     font-size: 18px;
-    display: flex;
-    align-items: center;
+    line-height: 1;
+}
+
+.emoji-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(6, 36px);
+    gap: 4px;
+    padding: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+.emoji-item {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.emoji-item:hover,
+.emoji-item.selected {
+    background: var(--accent-soft);
 }
 
 /* ============================================ */

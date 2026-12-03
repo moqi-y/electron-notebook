@@ -16,6 +16,7 @@ export interface Knowledge {
   id: number
   name: string
   description: string | null
+  icon: string
   created_at: string
   updated_at: string
 }
@@ -38,6 +39,7 @@ export interface KnowledgeDTO {
   id: number
   name: string
   description: string | null
+  icon: string
   createdAt: string
   updatedAt: string
 }

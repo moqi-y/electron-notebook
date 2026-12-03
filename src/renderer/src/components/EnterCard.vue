@@ -27,16 +27,16 @@ const createKonwledge = () => {
     showModal.value = true
 }
 
-const handleCreate = async (data: { name: string; description?: string }) => {
+const handleCreate = async (data: { name: string; description?: string; icon?: string }) => {
     const res = await api.createKnowledge(data)
     if (res.ok) {
         showModal.value = false
         ElMessage.success('知识库创建成功')
-        // 把新知识库塞进 store，导航栏的子菜单会自动更新
         navbarStore.appendKnowledge({
             id: res.data.id,
             name: res.data.name,
-            path: `/books/${res.data.id}`, // 注意：是真实路径，不是命名占位符
+            emoji: res.data.icon,
+            path: `/books/${res.data.id}`,
         })
     } else {
         ElMessage.error(res.message)

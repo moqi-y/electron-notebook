@@ -8,35 +8,40 @@
         <div v-else-if="!list.length" class="nb-empty">还没有知识库，把同一主题的文档放在一起</div>
         <div v-else class="nb-card-grid">
             <div v-for="k in list" :key="k.id" class="nb-card" @click="open(k)">
-                <GrBook class="brand-icon" size="28" />
+                <span class="kb-emoji">{{ k.icon || '📖' }}</span>
                 <div class="card-body">
                     <div class="card-title">{{ k.name }}</div>
                     <div class="card-desc">{{ k.description || '暂无简介' }}</div>
                     <div class="card-meta">更新于 {{ formatRelative(k.updatedAt) }}</div>
                 </div>
+                <button type="button" class="card-delete" @click.stop="askDelete(k)">删除</button>
             </div>
         </div>
         <CreateKnowledgeModal v-model:visible="showCreate" @submit="handleCreate" />
+        <DeleteKnowledgeDialog v-model:visible="showDelete" :name="pending?.name || ''" @confirm="confirmDelete" />
     </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { GrBook } from 'vue-icons-plus/gr'
 import CreateKnowledgeModal from '@components/CreateKnowledgeModal.vue'
+import DeleteKnowledgeDialog from '@components/DeleteKnowledgeDialog.vue'
 import { api } from '../utils/ipc'
 import { formatRelative } from '../utils/time'
 import { useNavbarStore } from '@store/index'
 import type { KnowledgeDTO } from '../utils/types'
 
 const router = useRouter()
+const route = useRoute()
 const navbarStore = useNavbarStore()
 const list = ref<KnowledgeDTO[]>([])
 const loading = ref(false)
 const showCreate = ref(false)
+const showDelete = ref(false)
+const pending = ref<KnowledgeDTO | null>(null)
 
 const load = async () => {
     loading.value = true
@@ -46,7 +51,7 @@ const load = async () => {
         list.value = res.data
         // 同步给侧边栏
         navbarStore.setKnowledgeList(
-            res.data.map((k) => ({ id: k.id, name: k.name, path: `/books/${k.id}` }))
+            res.data.map((k) => ({ id: k.id, name: k.name, emoji: k.icon, path: `/books/${k.id}` }))
         )
     } else {
         ElMessage.error(res.message)
@@ -57,7 +62,7 @@ const open = (k: KnowledgeDTO) => {
     router.push(`/books/${k.id}`)
 }
 
-const handleCreate = async (data: { name: string; description?: string }) => {
+const handleCreate = async (data: { name: string; description?: string; icon?: string }) => {
     const res = await api.createKnowledge(data)
     if (res.ok) {
         showCreate.value = false
@@ -66,6 +71,7 @@ const handleCreate = async (data: { name: string; description?: string }) => {
         navbarStore.appendKnowledge({
             id: res.data.id,
             name: res.data.name,
+            emoji: res.data.icon,
             path: `/books/${res.data.id}`,
         })
     } else {
@@ -73,10 +79,36 @@ const handleCreate = async (data: { name: string; description?: string }) => {
     }
 }
 
+const askDelete = (knowledge: KnowledgeDTO) => {
+    pending.value = knowledge
+    showDelete.value = true
+}
+
+const confirmDelete = async () => {
+    const target = pending.value
+    if (!target) return
+    const res = await api.deleteKnowledge(target.id)
+    if (!res.ok) {
+        ElMessage.error(res.message)
+        return
+    }
+    list.value = list.value.filter((item) => item.id !== target.id)
+    navbarStore.removeKnowledge(target.id)
+    ElMessage.success('知识库已删除')
+    if (route.path === `/books/${target.id}`) {
+        router.push('/books')
+    }
+}
+
 onMounted(load)
 </script>
 
 <style scoped>
+.kb-emoji {
+    font-size: 28px;
+    line-height: 1;
+}
+
 .card-body {
     flex: 1;
     min-width: 0;
@@ -101,5 +133,28 @@ onMounted(load)
 .card-meta {
     font-size: 12px;
     color: var(--text-muted);
+}
+
+.card-delete {
+    flex-shrink: 0;
+    align-self: center;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    opacity: 0;
+}
+
+.nb-card:hover .card-delete {
+    opacity: 1;
+}
+
+.card-delete:hover {
+    color: #d4564e;
+    background: rgba(212, 86, 78, 0.1);
 }
 </style>

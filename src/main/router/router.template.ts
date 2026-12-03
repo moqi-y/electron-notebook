@@ -20,7 +20,7 @@ import { ok, fail, type RpcResponse } from '../database/types'
 // ============================================================
 
 const knowledgeRouters: EventRoute[] = [
-  new EventRoute('createKnowledge', (payload: { name: string; description?: string }): RpcResponse => {
+  new EventRoute('createKnowledge', (payload: { name: string; description?: string; icon?: string }): RpcResponse => {
     try {
       if (!payload?.name?.trim()) return fail('知识库名称不能为空')
       const data = knowledgeRepo.create(payload)
@@ -49,11 +49,12 @@ const knowledgeRouters: EventRoute[] = [
     }
   }),
 
-  new EventRoute('updateKnowledge', (payload: { id: number; name?: string; description?: string }): RpcResponse => {
+  new EventRoute('updateKnowledge', (payload: { id: number; name?: string; description?: string; icon?: string }): RpcResponse => {
     try {
       const success = knowledgeRepo.update(payload.id, {
         name: payload.name,
         description: payload.description,
+        icon: payload.icon,
       })
       return success ? ok(null, '更新成功') : fail('知识库不存在')
     } catch (e) {

@@ -20,6 +20,8 @@ export interface NavbarMenuItem {
   id?: number
   name: string
   icon?: Component
+  /** 知识库自定义 emoji，只用于侧栏子项 */
+  emoji?: string
   path: string
   children?: NavbarMenuItem[]
 }

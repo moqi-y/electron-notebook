@@ -28,6 +28,7 @@
                         :index="`${index}-${subIndex}`"
                         @click="handleMenuItemClick(subItem)"
                     >
+                        <span class="sub-emoji">{{ subItem.emoji || '📖' }}</span>
                         <span class="sub-name">{{ subItem.name }}</span>
                     </el-menu-item>
                     <div v-if="!item.children.length" class="sub-empty">还没有知识库</div>
@@ -123,6 +124,7 @@ const loadKnowledgeList = async () => {
             res.data.map((k) => ({
                 id: k.id,
                 name: k.name,
+                emoji: k.icon,
                 path: `/books/${k.id}`,
             }))
         )
@@ -173,6 +175,14 @@ onMounted(loadKnowledgeList)
     padding: 4px 8px 16px;
 }
 
+.sub-emoji {
+    width: 18px;
+    margin-right: 6px;
+    font-size: 14px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
 .sub-name {
     display: block;
     overflow: hidden;
@@ -218,7 +228,9 @@ onMounted(loadKnowledgeList)
 :deep(.el-sub-menu .el-menu-item) {
     height: 38px;
     line-height: 38px;
-    padding-left: 46px !important;
+    padding-left: 42px !important;
     font-size: 13px;
+    display: flex;
+    align-items: center;
 }
 </style>

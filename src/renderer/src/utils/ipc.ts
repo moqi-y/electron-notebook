@@ -60,7 +60,7 @@ export async function callMain<T = unknown>(
 
 export const api = {
   // ---- 知识库 ----
-  createKnowledge: (payload: { name: string; description?: string }) =>
+  createKnowledge: (payload: { name: string; description?: string; icon?: string }) =>
     callMain<KnowledgeDTO>('createKnowledge', payload),
   getKnowledgeList: () => callMain<KnowledgeDTO[]>('getKnowledgeList'),
   getKnowledge: (id: number) => callMain<KnowledgeDTO>('getKnowledge', { id }),

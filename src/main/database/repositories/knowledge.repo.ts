@@ -14,12 +14,21 @@ import db from '../config'
 import crud from '../crud'
 import type { Knowledge, KnowledgeDTO } from '../types'
 
+const DEFAULT_ICON = '📖'
+
+function normalizeIcon(icon?: string): string {
+  const value = (icon ?? '').trim()
+  if (!value || Array.from(value).length > 4) return DEFAULT_ICON
+  return value
+}
+
 // Entity -> DTO 的转换器
 function toDTO(row: Knowledge): KnowledgeDTO {
   return {
     id: row.id,
     name: row.name,
     description: row.description,
+    icon: row.icon || DEFAULT_ICON,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -29,10 +38,12 @@ export const knowledgeRepo = {
   /**
    * 创建知识库
    */
-  create(payload: { name: string; description?: string }): KnowledgeDTO {
+  create(payload: { name: string; description?: string; icon?: string }): KnowledgeDTO {
     const now = new Date().toISOString()
+    const icon = normalizeIcon(payload.icon)
     const result = crud.add('knowledges', {
       name: payload.name,
+      icon,
       description: payload.description ?? null,
       created_at: now,
       updated_at: now,
@@ -41,6 +52,7 @@ export const knowledgeRepo = {
       id: Number(result.id),
       name: payload.name,
       description: payload.description ?? null,
+      icon,
       createdAt: now,
       updatedAt: now,
     }
@@ -70,13 +82,14 @@ export const knowledgeRepo = {
    */
   update(
     id: number,
-    data: { name?: string; description?: string | null }
+    data: { name?: string; description?: string | null; icon?: string }
   ): boolean {
     const updateData: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     }
     if (data.name !== undefined) updateData.name = data.name
     if (data.description !== undefined) updateData.description = data.description
+    if (data.icon !== undefined) updateData.icon = normalizeIcon(data.icon)
 
     const result = crud.update('knowledges', updateData, { id })
     return result.changes > 0
