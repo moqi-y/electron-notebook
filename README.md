@@ -19,7 +19,7 @@
 | **架构** | 主进程三层分层（Router → Repository → SQL），渲染端基于 `contextBridge` 安全桥接 |
 | **数据** | 本地 SQLite 存储，`WAL` 模式 + 外键级联 + 索引，单文件 DB，随用随走 |
 | **通信** | 统一 IPC 入口（Front Controller 模式）+ 类型化 RPC 协议，渲染端零 try/catch |
-| **体验** | 富文本编辑器（wangeditor）+ 800ms 节流自动保存 + 路由驱动的状态切换 |
+| **体验** | 富文本编辑器（wangeditor）+ 800ms 节流自动保存 + 四套主题 + 知识库 emoji 图标 |
 | **工程** | 严格的 TypeScript（双端 typecheck 全过），ESLint + Prettier，electron-vite 现代化构建 |
 
 ---
@@ -127,12 +127,16 @@ electron-notebook/
 │           │   ├── Stars.vue        #    收藏
 │           │   └── DocumentDetail.vue
 │           ├── components/          #    通用组件
+│           │   ├── ThemePicker.vue  #    左下角主题切换
+│           │   └── DeleteKnowledgeDialog.vue
 │           ├── layout/BaseNavbar.vue
+│           ├── theme/themes.ts      #    四套配色与本地持久化
 │           ├── store/               #    Pinia
 │           ├── router/              #    Vue Router
 │           └── utils/               #    🟢 渲染端工具
 │               ├── ipc.ts           #    类型化 RPC 客户端
-│               └── types.ts         #    DTO 类型
+│               ├── types.ts         #    DTO 类型
+│               └── knowledge-emojis.ts
 ├── docs/
 │   ├── ROADMAP.md                   # 🛣 详细改进路线图
 │   └── build-linux.md               # 🐧 Linux 打包指南（WSL2）
@@ -154,6 +158,7 @@ CREATE TABLE knowledges (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   name         TEXT    NOT NULL,
   description  TEXT,
+  icon         TEXT    NOT NULL DEFAULT '📖',  -- 知识库 emoji，默认「阅读」
   created_at   TEXT    NOT NULL,
   updated_at   TEXT    NOT NULL
 );
@@ -175,12 +180,17 @@ CREATE TABLE documents (
 CREATE INDEX idx_documents_knowledge_id     ON documents(knowledge_id);
 CREATE INDEX idx_documents_is_starred       ON documents(is_starred);
 CREATE INDEX idx_documents_last_edited_at   ON documents(last_edited_at DESC);
+-- 小记 / 收藏列表的部分索引
+CREATE INDEX idx_documents_notes_edited     ON documents(last_edited_at DESC) WHERE knowledge_id IS NULL;
+CREATE INDEX idx_documents_starred_edited   ON documents(last_edited_at DESC) WHERE is_starred = 1;
 ```
 
 **设计要点**：
 - 「小记」= `knowledge_id IS NULL`，「收藏」= `is_starred = 1`，用一张表管两种内容，零冗余。
 - `ON DELETE CASCADE` 删除知识库时自动删除其下文档，避免孤儿数据。
 - `last_edited_at` 单独拆出，方便首页「最近编辑」排序走索引。
+- 列表查询只取标题和时间，不读正文；打开文档时才加载 `content`。
+- `crud.ts` 对表名和列名做了白名单校验，标识符不会直接拼进 SQL。
 
 ---
 
@@ -218,6 +228,29 @@ npm run build:linux:wsl  # Linux（必须在 WSL2 里构建，见下方说明）
 > **[docs/build-linux.md](./docs/build-linux.md)**。
 
 > 💡 第一次启动时，主进程会自动执行 `runMigrations()` 创建表结构。开发模式下数据库位于 `src/db/notebook.db`，打包后在 `userData` 目录。
+>
+> Windows 打包如果报 `EBUSY ... app.asar`，先关掉已经打开的安装包或 `dist\win-unpacked` 里的程序，再重新执行 `npm run build:win`。
+
+### 功能说明
+
+- **知识库图标**：新建时从 30 个常用 emoji 里选一个，默认是「阅读」📖。左侧知识库展开后会显示该图标。
+- **删除知识库**：知识库列表和知识库详情里都可以删除。必须输入知识库名称才能确认，其下文档会一并删除。
+- **主题**：侧栏左下角的衣服图标可切换四套配色，选择保存在本地。
+  - 清新活力（默认）：`#F8F9FC` 底，强调色 `#B57BFF` → `#70D6FF`
+  - 马卡龙甜心：`#FFF8F9` 底，柔紫 `#D8B4FE`
+  - 极简专注：`#F5F5F5` 底，低饱和紫 `#8C7AE6`
+  - 极客暗黑：`#1A1B26` 底，暗光紫 `#9D7BEA` / 暗光蓝 `#7AA2F7`
+
+`npm run build:win` 成功后，`dist` 里主要是这些文件：
+
+| 文件 | 作用 |
+|---|---|
+| `electron-notebook-<version>-setup.exe` | 发给用户的安装包 |
+| `win-unpacked/` | 未打包的程序目录，可直接运行检查 |
+| `latest.yml` | 自动更新用的版本信息 |
+| `*.exe.blockmap` | 增量更新用的差异索引 |
+| `builder-effective-config.yaml` | 本次打包实际生效的配置 |
+| `builder-debug.yml` | 打包调试记录 |
 
 ---
 
@@ -226,7 +259,7 @@ npm run build:linux:wsl  # Linux（必须在 WSL2 里构建，见下方说明）
 ### 1. 主进程注册一个路由（router.template.ts）
 
 ```typescript
-new EventRoute('createKnowledge', (payload: { name: string; description?: string }): RpcResponse => {
+new EventRoute('createKnowledge', (payload: { name: string; description?: string; icon?: string }): RpcResponse => {
   try {
     if (!payload?.name?.trim()) return fail('知识库名称不能为空')
     const data = knowledgeRepo.create(payload)
@@ -254,7 +287,7 @@ if (filter.knowledgeId !== undefined) {
 ### 3. 渲染端统一 RPC 客户端（utils/ipc.ts）
 
 ```typescript
-const res = await api.createKnowledge({ name: '我的知识库' })
+const res = await api.createKnowledge({ name: '我的知识库', icon: '📖' })
 if (res.ok) {
   ElMessage.success('创建成功')
 } else {
@@ -286,7 +319,7 @@ const handleChange = () => {
 - 🟡 P1 全局错误边界
 - 🟢 P2 自动更新（electron-updater）
 - 🟢 P2 Web Worker 跑大文档解析
-- 🟢 P2 主题切换
+- ✅ P2 主题切换（四套内置配色，侧栏切换并持久化）
 - 🔵 P3 多窗口 / 标签页
 - 🔵 P3 数据导入导出
 
@@ -294,11 +327,10 @@ const handleChange = () => {
 
 ## 📊 已知限制
 
-- 暂未做全文搜索（只支持标题 LIKE）
+- 暂未做全文搜索（只支持标题 LIKE，通配符 `%`、`_` 已转义）
 - 文档内容没有版本历史
 - 没有多端同步（本地优先，刻意为之）
 - WAL 文件不会自动清理（长期使用需要手动 `VACUUM`）
-- `crud.ts` 的 `find/update/delete` 仍使用字段名拼接，**未做白名单校验**——目前所有调用方都是内部 repo，暂无注入风险，但建议加白名单
 
 ---
 
