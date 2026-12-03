@@ -17,7 +17,6 @@ declare module 'vue' {
     DocumentMenu: typeof import('./src/components/DocumentMenu.vue')['default']
     Edit: typeof import('./src/components/Edit.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
-    ElCol: typeof import('element-plus/es')['ElCol']
     ElDivider: typeof import('element-plus/es')['ElDivider']
     ElIcon: typeof import('element-plus/es')['ElIcon']
     ElInput: typeof import('element-plus/es')['ElInput']
