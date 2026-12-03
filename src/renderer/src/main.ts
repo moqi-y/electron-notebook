@@ -5,6 +5,9 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import 'element-plus/dist/index.css'
 import './assets/theme.css'
+import { applyTheme, loadThemeId } from './theme/themes'
+
+applyTheme(loadThemeId())
 
 const pinia = createPinia()
 const app = createApp(App)

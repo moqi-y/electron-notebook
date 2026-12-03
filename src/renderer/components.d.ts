@@ -32,5 +32,6 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SelectKnowledgeModal: typeof import('./src/components/SelectKnowledgeModal.vue')['default']
+    ThemePicker: typeof import('./src/components/ThemePicker.vue')['default']
   }
 }

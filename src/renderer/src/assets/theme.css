@@ -18,7 +18,28 @@
 
 .el-button--primary:not(.is-text):not(.is-link):hover,
 .el-button--primary:not(.is-text):not(.is-link):focus {
-    background: linear-gradient(135deg, #c49bff 0%, #8de0ff 100%);
+    background: var(--brand-gradient);
+    filter: brightness(1.06);
     border: none;
     color: #fff;
+}
+
+html[data-theme='dark'] .w-e-bar,
+html[data-theme='dark'] .w-e-text-container {
+    background-color: var(--bg-paper) !important;
+    color: var(--text);
+    border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .w-e-bar svg {
+    fill: var(--text-secondary);
+}
+
+html[data-theme='dark'] .w-e-text-container [data-slate-editor] {
+    color: var(--text);
+}
+
+.w-e-text-container [data-slate-editor] {
+    font-size: 16px;
+    line-height: 1.7;
 }

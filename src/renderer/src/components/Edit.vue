@@ -213,12 +213,11 @@ onBeforeUnmount(() => {
 }
 
 .placeholder {
-    color: #999;
-    /* font-size: 14px; */
+    color: var(--text-muted);
 }
 
 .saving {
-    color: #999;
+    color: var(--text-muted);
     font-size: 12px;
 }
 
@@ -234,7 +233,7 @@ onBeforeUnmount(() => {
     flex-direction: column;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--bg-paper);
     overflow: hidden;
 }
 
@@ -250,7 +249,7 @@ onBeforeUnmount(() => {
 }
 
 .editor-body :deep(.w-e-text-container) {
-    caret-color: #b57bff;
+    caret-color: var(--caret);
 }
 
 .editor-wrapper.disabled {

@@ -13,8 +13,6 @@
             :default-active="activeIndex"
             :default-openeds="openedMenus"
             background-color="transparent"
-            :text-color="'#2C3E50'"
-            active-text-color="#B57BFF"
         >
             <template v-for="(item, index) in menuList" :key="item.path">
                 <el-sub-menu v-if="item.children" :index="String(index)">
@@ -43,6 +41,9 @@
                 </el-menu-item>
             </template>
         </el-menu>
+        <div class="sidebar-footer">
+            <ThemePicker />
+        </div>
     </aside>
 </template>
 
@@ -56,6 +57,7 @@ import { GrPin } from 'vue-icons-plus/gr'
 
 import { useNavbarStore, type NavbarMenuItem } from '@store/index'
 import { api } from '../utils/ipc'
+import ThemePicker from '@components/ThemePicker.vue'
 
 const navbarStore = useNavbarStore()
 const winTitle = useTitle()
@@ -195,6 +197,7 @@ onMounted(loadKnowledgeList)
     line-height: 42px;
     margin: 2px 0;
     border-radius: 8px;
+    color: var(--text) !important;
 }
 
 :deep(.el-menu-item:hover),
@@ -203,8 +206,13 @@ onMounted(loadKnowledgeList)
 }
 
 :deep(.el-menu-item.is-active) {
-    background: linear-gradient(90deg, rgba(181, 123, 255, 0.16), rgba(112, 214, 255, 0.12)) !important;
+    background: var(--menu-active) !important;
+    color: var(--accent) !important;
     font-weight: 600;
+}
+
+.sidebar-footer {
+    padding: 8px 12px 14px;
 }
 
 :deep(.el-sub-menu .el-menu-item) {

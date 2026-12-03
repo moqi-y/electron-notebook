@@ -8,7 +8,7 @@
         <div v-else-if="!list.length" class="nb-empty">还没有知识库，把同一主题的文档放在一起</div>
         <div v-else class="nb-card-grid">
             <div v-for="k in list" :key="k.id" class="nb-card" @click="open(k)">
-                <GrBook size="28" color="#B57BFF" />
+                <GrBook class="brand-icon" size="28" />
                 <div class="card-body">
                     <div class="card-title">{{ k.name }}</div>
                     <div class="card-desc">{{ k.description || '暂无简介' }}</div>

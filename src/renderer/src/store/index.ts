@@ -12,6 +12,9 @@ import { defineStore } from 'pinia'
 import type { Component } from 'vue'
 import type { DocumentDTO } from '../utils/types'
 
+export { useThemeStore } from '../theme/themes'
+export type { ThemeId } from '../theme/themes'
+
 // 导航栏菜单项
 export interface NavbarMenuItem {
   id?: number

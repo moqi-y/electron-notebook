@@ -1,6 +1,6 @@
 <template>
     <div class="box" @click="createKonwledge">
-        <el-icon size="24" color="#B57BFF">
+        <el-icon class="brand-icon" size="24">
             <GrBook />
         </el-icon>
         <div class="title">
@@ -62,7 +62,7 @@ const handleCreate = async (data: { name: string; description?: string }) => {
 }
 
 .box:hover {
-    border-color: #d4c2ff;
+    border-color: var(--card-hover-border);
     box-shadow: var(--shadow);
     transform: translateY(-1px);
 }

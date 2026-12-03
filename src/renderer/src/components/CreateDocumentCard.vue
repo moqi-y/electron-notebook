@@ -2,7 +2,7 @@
     <el-popover placement="bottom-start" :width="200" trigger="hover">
         <template #reference>
             <div class="box">
-                <el-icon size="24" color="#B57BFF">
+                <el-icon class="brand-icon" size="24">
                     <Document />
                 </el-icon>
                 <div class="title">
@@ -16,11 +16,11 @@
         </template>
         <div class="pop-list">
             <div class="pop-item" @click="handleCreateDocument">
-                <GrDocumentNotes size="14" color="#B57BFF" />
+                <GrDocumentNotes class="brand-icon" size="14" />
                 <span>新建文档</span>
             </div>
             <div class="pop-item" @click="handleCreateNote">
-                <GrErase size="14" color="#70D6FF" />
+                <GrErase class="tone-end" size="14" />
                 <span>新建小记</span>
             </div>
         </div>
@@ -133,7 +133,7 @@ onMounted(() => {
 }
 
 .box:hover {
-    border-color: #d4c2ff;
+    border-color: var(--card-hover-border);
     box-shadow: var(--shadow);
     transform: translateY(-1px);
 }
@@ -155,6 +155,10 @@ onMounted(() => {
 .arrow {
     margin-left: auto;
     color: var(--text-muted);
+}
+
+.tone-end {
+    color: var(--accent-end);
 }
 
 .pop-list {

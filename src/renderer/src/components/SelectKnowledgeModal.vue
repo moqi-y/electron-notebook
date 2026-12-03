@@ -173,7 +173,7 @@ const handleSubmit = () => {
 .submit-btn {
     width: 100%;
     padding: 12px 0;
-    background: linear-gradient(135deg, #b57bff 0%, #70d6ff 100%);
+    background: var(--brand-gradient);
     color: white;
     border: none;
     border-radius: 4px;
@@ -182,6 +182,6 @@ const handleSubmit = () => {
     cursor: pointer;
     transition: all 0.2s;
 }
-.submit-btn:hover:not(.disabled) { background: linear-gradient(135deg, #c49bff 0%, #8de0ff 100%); }
+.submit-btn:hover:not(.disabled) { filter: brightness(1.06); }
 .submit-btn.disabled { opacity: 0.7; cursor: not-allowed; }
 </style>

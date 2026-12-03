@@ -2,7 +2,7 @@
     <div class="menu-container">
         <div class="title">
             <span>{{ knowledge?.name || '知识库' }}</span>
-            <BsFillPlusSquareFill color="#B57BFF" @click="handleCreateDoc"/>
+            <BsFillPlusSquareFill class="add-doc" @click="handleCreateDoc"/>
         </div>
         <el-divider />
         <div v-if="loading" class="empty">加载中...</div>
@@ -215,8 +215,13 @@ watch(
     background-color: var(--bg-hover);
 }
 
+.add-doc {
+    color: var(--accent);
+    cursor: pointer;
+}
+
 .menu-item.active {
-    background: linear-gradient(90deg, rgba(181, 123, 255, 0.16), rgba(112, 214, 255, 0.12));
+    background: var(--menu-active);
     font-weight: 600;
     color: var(--accent);
 }

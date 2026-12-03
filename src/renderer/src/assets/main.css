@@ -33,7 +33,8 @@ body,
 
 body {
     font-family: 'pingfang', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -47,12 +48,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #d5dae3;
+    background: var(--scrollbar);
     border-radius: 8px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #c3cad6;
+    background: var(--scrollbar-hover);
 }
 
 .nb-page {
@@ -88,7 +89,7 @@ body {
     text-align: center;
     color: var(--text-muted);
     font-size: 14px;
-    background: rgba(255, 255, 255, 0.55);
+    background: var(--bg-card);
     border: 1px dashed var(--line);
     border-radius: var(--radius);
 }
@@ -114,7 +115,7 @@ body {
 }
 
 .nb-row:hover {
-    background: #f6f8fc;
+    background: var(--bg-hover);
 }
 
 .nb-row-main {
@@ -155,7 +156,11 @@ body {
 }
 
 .nb-card:hover {
-    border-color: #d4c2ff;
+    border-color: var(--card-hover-border);
     box-shadow: var(--shadow);
     transform: translateY(-2px);
+}
+
+.brand-icon {
+    color: var(--accent);
 }
