@@ -91,4 +91,24 @@ export const api = {
   deleteDocument: (id: number) => callMain('deleteDocument', { id }),
   getRecentDocuments: (limit = 10) =>
     callMain<DocumentDTO[]>('getRecentDocuments', { limit }),
+
+  saveExportFile: (payload: {
+    content: string
+    defaultName: string
+    extension: 'html' | 'md' | 'txt'
+  }) => callMain<{ canceled: boolean; filePath?: string }>('saveExportFile', payload),
+
+  exportPdf: (payload: { html: string; defaultName: string }) =>
+    callMain<{ canceled: boolean; filePath?: string }>('exportPdf', payload),
+
+  uploadEditorImage: (payload: {
+    url: string
+    fieldName: string
+    headers: Record<string, string>
+    fields: Record<string, string>
+    fileName: string
+    mimeType: string
+    dataBase64: string
+    responseUrlPath: string
+  }) => callMain<{ url: string }>('uploadEditorImage', payload),
 }

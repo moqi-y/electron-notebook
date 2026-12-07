@@ -44,6 +44,16 @@
         </el-menu>
         <div class="sidebar-footer">
             <ThemePicker />
+            <button
+                class="settings-btn"
+                type="button"
+                title="设置"
+                aria-label="设置"
+                :class="{ active: route.path === '/settings' }"
+                @click="router.push('/settings')"
+            >
+                <el-icon :size="18"><Setting /></el-icon>
+            </button>
         </div>
     </aside>
 </template>
@@ -52,7 +62,7 @@
 import { useTitle } from '@vueuse/core'
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Document } from '@element-plus/icons-vue'
+import { Document, Setting } from '@element-plus/icons-vue'
 import { EpStar, EpNotebook } from 'vue-icons-plus/ep'
 import { GrPin } from 'vue-icons-plus/gr'
 
@@ -92,6 +102,7 @@ const activeIndex = computed(() => {
         return subIndex >= 0 ? `3-${subIndex}` : '3'
     }
     if (path.startsWith('/books')) return '3'
+    if (path.startsWith('/settings')) return ''
     return '0'
 })
 
@@ -107,6 +118,7 @@ watch(
         else if (path.startsWith('/notes')) winTitle.value = '小记'
         else if (path.startsWith('/stars')) winTitle.value = '收藏'
         else if (path === '/books') winTitle.value = '知识库'
+        else if (path.startsWith('/settings')) winTitle.value = '设置'
     },
     { immediate: true }
 )
@@ -222,7 +234,28 @@ onMounted(loadKnowledgeList)
 }
 
 .sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
     padding: 8px 12px 14px;
+}
+
+.settings-btn {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.settings-btn:hover,
+.settings-btn.active {
+    background: var(--bg-hover);
+    color: var(--accent);
 }
 
 :deep(.el-sub-menu .el-menu-item) {

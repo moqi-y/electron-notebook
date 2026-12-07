@@ -35,6 +35,11 @@ const routes = [
         name: '文档',
         component: () => import('@views/DocumentDetail.vue'),
     },
+    {
+        path: '/settings',
+        name: '设置',
+        component: () => import('@views/Settings.vue'),
+    },
 ]
 
 const router = createRouter({

@@ -32,6 +32,8 @@
     "electron-updater": "^6.3.9",
     "element-plus": "^2.14.3",
     "pinia": "^3.0.4",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "uuid": "^14.0.1",
     "vue-icons-plus": "^0.1.8",
     "vue-router": "^5.1.0"
@@ -41,6 +43,7 @@
     "@electron-toolkit/eslint-config-ts": "^3.1.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
     "@types/node": "^22.19.1",
+    "@types/turndown": "^5.0.6",
     "@vitejs/plugin-vue": "^6.0.2",
     "electron": "^39.2.6",
     "electron-builder": "^26.0.12",

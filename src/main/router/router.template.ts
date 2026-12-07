@@ -14,6 +14,8 @@ import { EventRoute } from './EventRoute'
 import { knowledgeRepo } from '../database/repositories/knowledge.repo'
 import { documentRepo } from '../database/repositories/document.repo'
 import { ok, fail, type RpcResponse } from '../database/types'
+import { exportPdf, saveExportFile, type ExportExtension } from '../export/export-file'
+import { uploadEditorImage, type UploadImagePayload } from '../export/upload-image'
 
 // ============================================================
 // 知识库相关路由
@@ -152,6 +154,40 @@ const documentRouters: EventRoute[] = [
       return ok(data, '获取成功')
     } catch (e) {
       return fail(`获取最近文档失败: ${(e as Error).message}`)
+    }
+  }),
+
+  new EventRoute('saveExportFile', async (payload: {
+    content: string
+    defaultName: string
+    extension: Exclude<ExportExtension, 'pdf'>
+  }): Promise<RpcResponse> => {
+    try {
+      const data = await saveExportFile(payload)
+      return ok(data)
+    } catch (e) {
+      return fail(`导出失败: ${(e as Error).message}`)
+    }
+  }),
+
+  new EventRoute('exportPdf', async (payload: {
+    html: string
+    defaultName: string
+  }): Promise<RpcResponse> => {
+    try {
+      const data = await exportPdf(payload)
+      return ok(data)
+    } catch (e) {
+      return fail(`导出 PDF 失败: ${(e as Error).message}`)
+    }
+  }),
+
+  new EventRoute('uploadEditorImage', async (payload: UploadImagePayload): Promise<RpcResponse> => {
+    try {
+      const data = await uploadEditorImage(payload)
+      return ok(data)
+    } catch (e) {
+      return fail((e as Error).message)
     }
   }),
 ]

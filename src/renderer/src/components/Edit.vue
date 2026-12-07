@@ -4,8 +4,21 @@
             <el-input v-if="doc" v-model="titleDraft" class="title-input" placeholder="文档标题"
                 @blur="saveTitle"></el-input>
             <span v-else class="placeholder">请在左侧选择一篇文档</span>
-            <span v-if="saving" class="saving">保存中...</span>
-            <span v-else-if="savedAt" class="saved">已保存 {{ savedAt }}</span>
+            <div class="header-side">
+                <span v-if="saving" class="saving">保存中...</span>
+                <span v-else-if="savedAt" class="saved">已保存 {{ savedAt }}</span>
+                <el-dropdown v-if="doc" trigger="click" @command="exportAs">
+                    <el-button>导出</el-button>
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item command="html">HTML</el-dropdown-item>
+                            <el-dropdown-item command="md">Markdown</el-dropdown-item>
+                            <el-dropdown-item command="txt">纯文本</el-dropdown-item>
+                            <el-dropdown-item command="pdf">PDF</el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
+            </div>
         </div>
         <div class="editor-wrapper" :class="{ disabled: !doc }">
             <Toolbar class="editor-toolbar" :editor="editorRef" :defaultConfig="toolbarConfig" mode="simple" />
@@ -21,18 +34,85 @@
 import '@wangeditor/editor/dist/css/style.css'
 import { onBeforeUnmount, ref, shallowRef, watch, onMounted } from 'vue'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import type { IDomEditor } from '@wangeditor/editor'
 import { ElMessage } from 'element-plus'
 import { api } from '../utils/ipc'
 import type { DocumentDTO } from '../utils/types'
+import {
+    loadEditorSettings,
+    onEditorSettingsChange,
+    parseFieldLines,
+    parseHeaderLines,
+} from '../utils/editor-settings'
+import { htmlToMarkdown, htmlToText, safeExportName, wrapDocumentHtml } from '../utils/export-doc'
 
 const props = defineProps<{ id?: string | number }>()
 
-const editorRef = shallowRef()
+const editorRef = shallowRef<IDomEditor>()
 const toolbarConfig = {
-    // 禁用功能
-     excludeKeys: ['group-video', 'group-image']
+    excludeKeys: ['group-video'],
 }
-const editorConfig = { placeholder: '请输入内容...' }
+
+const uploadImageConf = {
+    base64LimitSize: loadEditorSettings().base64LimitKb * 1024,
+    async customUpload(file: File, insertFn: (url: string, alt: string, href: string) => void) {
+        const settings = loadEditorSettings()
+        uploadImageConf.base64LimitSize = settings.base64LimitKb * 1024
+        if (!settings.uploadUrl.trim()) {
+            ElMessage.warning('请先在设置里配置图床，或调高 base64 大小')
+            return
+        }
+        let headers: Record<string, string>
+        let fields: Record<string, string>
+        try {
+            headers = parseHeaderLines(settings.headersText)
+            fields = parseFieldLines(settings.fieldsText)
+        } catch (error) {
+            ElMessage.error(error instanceof Error ? error.message : String(error))
+            return
+        }
+        const dataBase64 = await readFileBase64(file)
+        const res = await api.uploadEditorImage({
+            url: settings.uploadUrl.trim(),
+            fieldName: settings.fieldName.trim() || 'file',
+            headers,
+            fields,
+            fileName: file.name,
+            mimeType: file.type,
+            dataBase64,
+            responseUrlPath: settings.responseUrlPath.trim(),
+        })
+        if (!res.ok) {
+            ElMessage.error(res.message)
+            return
+        }
+        insertFn(res.data.url, file.name, res.data.url)
+    },
+}
+
+const editorConfig = {
+    placeholder: '请输入内容...',
+    MENU_CONF: {
+        uploadImage: uploadImageConf,
+    },
+}
+
+const applyBase64Limit = () => {
+    uploadImageConf.base64LimitSize = loadEditorSettings().base64LimitKb * 1024
+}
+
+function readFileBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+            const result = String(reader.result || '')
+            const comma = result.indexOf(',')
+            resolve(comma >= 0 ? result.slice(comma + 1) : result)
+        }
+        reader.onerror = () => reject(reader.error || new Error('读取图片失败'))
+        reader.readAsDataURL(file)
+    })
+}
 
 const doc = ref<DocumentDTO | null>(null)
 const valueHtml = ref('')
@@ -138,7 +218,7 @@ const loadDocument = async () => {
     }
 }
 
-const handleCreated = (editor: unknown) => {
+const handleCreated = (editor: IDomEditor) => {
     editorRef.value = editor
 }
 
@@ -158,15 +238,47 @@ const saveTitle = (): void => {
     void doSaveTitle()
 }
 
+const exportAs = async (format: string | number | object) => {
+    if (format !== 'html' && format !== 'md' && format !== 'txt' && format !== 'pdf') return
+    if (!doc.value) return
+    await flush()
+    const title = doc.value.title || '未命名文档'
+    const html = valueHtml.value || ''
+    const res =
+        format === 'pdf'
+            ? await api.exportPdf({
+                  html: wrapDocumentHtml(title, html),
+                  defaultName: safeExportName(title, 'pdf'),
+              })
+            : await api.saveExportFile({
+                  content:
+                      format === 'html'
+                          ? wrapDocumentHtml(title, html)
+                          : format === 'md'
+                            ? htmlToMarkdown(title, html)
+                            : htmlToText(title, html),
+                  defaultName: safeExportName(title, format === 'html' ? 'html' : format === 'md' ? 'md' : 'txt'),
+                  extension: format,
+              })
+    if (!res.ok) {
+        ElMessage.error(res.message)
+        return
+    }
+    if (!res.data.canceled) ElMessage.success('已导出')
+}
+
 // beforeunload 里没法 await，只能尽力发起一次落盘。
 // 注意：窗口点关闭只是 hide 到托盘（不会触发），真正退出才会走到这里。
 const handleBeforeUnload = () => {
     void flush()
 }
 
+let stopSettingsWatch: (() => void) | null = null
+
 onMounted(() => {
     void loadDocument()
     window.addEventListener('beforeunload', handleBeforeUnload)
+    stopSettingsWatch = onEditorSettingsChange(applyBase64Limit)
 })
 
 watch(
@@ -178,6 +290,7 @@ watch(
 
 onBeforeUnmount(() => {
     window.removeEventListener('beforeunload', handleBeforeUnload)
+    stopSettingsWatch?.()
     void flush()
     const editor = editorRef.value
     if (editor) editor.destroy()
@@ -199,6 +312,14 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 16px;
     margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.header-side {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     flex-shrink: 0;
 }
 
