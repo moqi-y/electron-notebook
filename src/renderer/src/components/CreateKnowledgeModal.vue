@@ -1,6 +1,5 @@
 <template>
-    <!-- 弹窗遮罩层：只监听点击自身 -->
-    <div v-if="visible" class="modal-overlay" @click="handleClose">
+    <div v-if="visible" class="modal-overlay">
         <!-- 弹窗主体：阻止内部点击冒泡到遮罩层 -->
         <div class="modal-container" @click.stop>
             <!-- 头部 -->
@@ -110,7 +109,6 @@ const isFormValid = computed(() => {
     return formData.value.name.trim().length > 0
 })
 
-// 关闭弹窗（供遮罩层和关闭按钮调用）
 const handleClose = () => {
     emit('update:visible', false)
 }
@@ -315,8 +313,9 @@ const handleSubmit = () => {
     padding: 10px 12px;
     font-size: 14px;
     font-family: inherit;
-    color: #333;
-    border: 1px solid #e0e0e0;
+    color: var(--text);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--line);
     border-radius: 4px;
     transition: border-color 0.2s;
     box-shadow: none !important;
@@ -327,7 +326,7 @@ const handleSubmit = () => {
 }
 
 .custom-el-textarea :deep(.el-textarea__inner)::placeholder {
-    color: #b0b0b0;
+    color: var(--text-muted);
 }
 
 /* 底部按钮 */

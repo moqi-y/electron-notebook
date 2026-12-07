@@ -1,5 +1,5 @@
 <template>
-    <div v-if="visible" class="modal-overlay" @click="handleClose">
+    <div v-if="visible" class="modal-overlay">
         <div class="modal-container" @click.stop>
             <div class="modal-header">
                 <h3 class="modal-title">选择知识库</h3>
