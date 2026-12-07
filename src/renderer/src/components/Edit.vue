@@ -8,7 +8,7 @@
                 <span v-if="saving" class="saving">保存中...</span>
                 <span v-else-if="savedAt" class="saved">已保存 {{ savedAt }}</span>
                 <el-dropdown v-if="doc" trigger="click" @command="exportAs">
-                    <el-button>导出</el-button>
+                    <el-button :icon="Download">导出</el-button>
                     <template #dropdown>
                         <el-dropdown-menu>
                             <el-dropdown-item command="html">HTML</el-dropdown-item>
@@ -35,6 +35,7 @@ import '@wangeditor/editor/dist/css/style.css'
 import { onBeforeUnmount, ref, shallowRef, watch, onMounted } from 'vue'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import type { IDomEditor } from '@wangeditor/editor'
+import { Download } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { api } from '../utils/ipc'
 import type { DocumentDTO } from '../utils/types'

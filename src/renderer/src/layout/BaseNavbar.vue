@@ -243,6 +243,7 @@ onMounted(loadKnowledgeList)
 .settings-btn {
     width: 36px;
     height: 36px;
+    margin-left: auto;
     display: grid;
     place-items: center;
     border: none;
