@@ -1,6 +1,6 @@
 {
   "name": "electron-notebook",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "极速启动，纯粹记录。一款专注于本地存储的轻量级笔记应用，为你提供无广告、无弹窗的宁静写作环境。",
   "main": "./out/main/index.js",
   "author": "yuanzhenwork@qq.com",

@@ -167,7 +167,7 @@ onMounted(() => {
     justify-content: space-around;
     align-items: flex-start;
     font-size: 14px;
-    color: #1f1f1f;
+    color: var(--text);
     user-select: none;
 }
 
@@ -186,7 +186,7 @@ onMounted(() => {
 }
 
 .pop-item:hover {
-    background-color: #f5f5f5;
+    background-color: var(--bg-hover);
     border-radius: 6px;
 }
 </style>

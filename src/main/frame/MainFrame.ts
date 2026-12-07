@@ -67,9 +67,11 @@ export default class MainFrame {
         }
     }
     show() {
-        if (this.#frame) {
-            this.#frame.show()
-        }
+        const frame = this.#frame
+        if (!frame) return
+        if (frame.isMinimized()) frame.restore()
+        frame.show()
+        frame.focus()
     }
     hide() {
         if (this.#frame) {
